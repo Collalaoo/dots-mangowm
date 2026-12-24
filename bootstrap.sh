@@ -3,6 +3,7 @@ set -e
 
 # ── dots-mangowm bootstrap ─────────────────────────────────────────
 # Run: bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
+# (fish has no process substitution: curl -s URL | bash also works)
 #
 # Arch: packaged/AUR installs. Fedora/Void: distro packages.
 # Debian/openSUSE/Gentoo: packaged where available, source builds otherwise.
