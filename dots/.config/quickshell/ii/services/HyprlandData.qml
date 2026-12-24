@@ -68,8 +68,10 @@ Singleton {
     }
     function _workspaceIdForClient(c) {
         const tags = c.tags ?? [];
-        // c.tags is an array of 1-based tag numbers; visible tag = first
-        return tags.length > 0 ? tags[0] : (root.activeWorkspace?.id ?? 1);
+        // tags_mask_to_array() prepends 0 when TAG0 (all-tags) is set;
+        // the visible tag is the first positive entry.
+        const positive = tags.find(x => x > 0);
+        return positive ?? (root.activeWorkspace?.id ?? 1);
     }
 
     function _normalizeClient(c) {

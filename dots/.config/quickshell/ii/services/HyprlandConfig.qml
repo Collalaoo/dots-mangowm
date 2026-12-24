@@ -91,6 +91,7 @@ Singleton {
     function _safe(v) { return /^[A-Za-z0-9_.,:+\-x\/]+$/.test(String(v)); }
     function _applyLive(mangoKey, mangoValue) {
         if (!/^[A-Za-z0-9_]+$/.test(mangoKey) || !_safe(mangoValue)) return;
+        if (String(mangoValue).indexOf(",") >= 0) return; // dispatch is comma-tokenized; persist+reload covers it
         Quickshell.execDetached(["mmsg", "dispatch", `setoption,${mangoKey},${mangoValue}`]);
     }
 
