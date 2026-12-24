@@ -268,7 +268,7 @@ install_deps() {
         gui-apps/foot x11-terms/kitty gui-apps/fuzzel gui-apps/swaylock \
         gui-apps/swayidle gui-apps/grim gui-apps/slurp gui-apps/hyprpicker \
         gui-apps/wl-clipboard media-sound/playerctl sys-power/brightnessctl \
-        app-misc/jq gui-apps/wlsunset dev-lang/python app-admin/git \
+        app-misc/jq gui-apps/wlsunset dev-lang/python dev-vcs/git \
         || info "Some core deps unavailable — install manually (Gentoo names vary; cliphist/matugen live in GURU)"
       ;;
     nixos)
@@ -305,6 +305,37 @@ link_configs() {
   ok "Configs copied!"
 }
 
+install_mango_settings() {
+  # Optional Rust helper from tools/mango-settings (std-only, builds offline).
+  if ! have cargo; then
+    info "cargo not found — trying to install Rust toolchain for mango-settings"
+    case "$DISTRO" in
+      arch)     sudo pacman -S --needed --noconfirm rust >/dev/null 2>&1 || true ;;
+      fedora)   sudo dnf install -y cargo >/dev/null 2>&1 || true ;;
+      debian|pikaos) sudo apt-get install -y cargo >/dev/null 2>&1 || true ;;
+      opensuse) sudo zypper install -y cargo >/dev/null 2>&1 || true ;;
+      void)     sudo xbps-install -y cargo >/dev/null 2>&1 || true ;;
+      gentoo)   sudo emerge dev-lang/rust >/dev/null 2>&1 || true ;;
+      *)        : ;;
+    esac
+  fi
+  if ! have cargo; then
+    info "Skipping mango-settings build (no cargo) — build it later: (cd ~/.dotfiles/tools/mango-settings && cargo build --release)"
+    return 0
+  fi
+  info "Building mango-settings..."
+  if (cd "$DOTDIR/tools/mango-settings" && cargo build --release); then
+    mkdir -p "$HOME/.local/bin"
+    if cp "$DOTDIR/tools/mango-settings/target/release/mango-settings" "$HOME/.local/bin/mango-settings" 2>/dev/null; then
+      ok "mango-settings installed to ~/.local/bin/mango-settings"
+    else
+      info "mango-settings build succeeded but copy failed — binary at ~/.dotfiles/tools/mango-settings/target/release/"
+    fi
+  else
+    info "mango-settings build failed — skipped (non-fatal)"
+  fi
+}
+
 validate_config() {
   if have mango; then
     if mango -c "$HOME/.config/mango/config.conf" -p >/dev/null 2>&1; then
@@ -339,6 +370,7 @@ install_mangowm "$DISTRO"
 install_quickshell "$DISTRO"
 install_deps "$DISTRO"
 link_configs
+install_mango_settings
 validate_config
 
 echo ""
@@ -348,3 +380,4 @@ echo "  Reload compositor: mmsg dispatch reload_config"
 echo "  Keybind cheatsheet: Super + /"
 echo "  Terminal:           Super + Enter"
 echo "  App launcher:       Super + Space"
+echo "  Mango settings editor: mango-settings (interactive), e.g. mango-settings --file ~/.config/mango/General.conf"
