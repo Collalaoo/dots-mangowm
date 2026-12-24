@@ -126,13 +126,13 @@ def main():
         presets = {
             "fast": {"animation_duration_move": "300", "animation_duration_open": "250",
                      "animation_duration_close": "400", "animation_duration_tag": "200",
-                     "animation_duration_overview": "200"},
+                     },
             "normal": {"animation_duration_move": "500", "animation_duration_open": "400",
                        "animation_duration_close": "800", "animation_duration_tag": "350",
-                       "animation_duration_overview": "300"},
+                       },
             "niri": {"animation_duration_move": "450", "animation_duration_open": "350",
                      "animation_duration_close": "600", "animation_duration_tag": "300",
-                     "animation_duration_overview": "280"},
+                     },
         }
         preset = presets.get(args.anim_preset, presets["normal"])
         apply_to_file(os.path.expanduser(args.anim_file), preset, [])
