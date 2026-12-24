@@ -36,20 +36,17 @@ install_mangowm() {
         yay -S --needed mangowm-git
       else
         sudo pacman -S --needed --noconfirm base-devel git
-        git clone https://aur.archlinux.org/mangowm-git.git /tmp/mangowm
+        rm -rf /tmp/mangowm && git clone https://aur.archlinux.org/mangowm-git.git /tmp/mangowm
         cd /tmp/mangowm && makepkg -si --noconfirm && cd -
       fi
       ;;
     fedora|opensuse|debian|void|gentoo)
-      err "MangoWM + Quickshell must be built from source on $1"
-      echo "  See: https://github.com/mangowm/mangowm"
-      echo "  See: https://quickshell.outfoxxed.me/"
-      exit 1
+      info "MangoWM + Quickshell must be built from source on $1 — continuing with configs/deps only"
+      info "  MangoWM: https://github.com/mangowm/mangowm"
+      info "  Quickshell: https://quickshell.outfoxxed.me/"
       ;;
     nixos)
-      echo "  Add this to flake.nix:"
-      echo '    inputs.mangowm.url = "github:mangowm/mangowm";'
-      exit 0
+      info "NixOS: add inputs.mangowm.url = \"github:mangowm/mangowm\" to your flake — continuing with configs"
       ;;
   esac
 }
@@ -63,7 +60,7 @@ install_quickshell() {
       elif command -v yay &>/dev/null; then
         yay -S --needed quickshell-git
       else
-        git clone https://aur.archlinux.org/quickshell-git.git /tmp/quickshell
+        rm -rf /tmp/quickshell && git clone https://aur.archlinux.org/quickshell-git.git /tmp/quickshell
         cd /tmp/quickshell && makepkg -si --noconfirm && cd -
       fi
       ;;
@@ -98,7 +95,7 @@ install_deps() {
 link_configs() {
   info "Copying configs..."
   mkdir -p "$HOME/.config"
-  for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig; do
+  for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
     target="$HOME/.config/$dir"
     if [ -e "$target" ]; then
       bak="$target.bak.$(date +%s)"
