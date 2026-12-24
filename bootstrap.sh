@@ -4,6 +4,8 @@ set -e
 # ── dots-mangowm bootstrap ─────────────────────────────────────────
 # Run: bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
 # (fish has no process substitution: curl -s URL | bash also works)
+# Backup existing configs into one tar.xz: add --backup-configs
+#   curl -s https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh | bash -s -- --backup-configs
 #
 # Arch: packaged/AUR installs. Fedora/Void: distro packages.
 # Debian/openSUSE/Gentoo: packaged where available, source builds otherwise.
@@ -14,6 +16,17 @@ set -e
 REPO="Collalaoo/dots-mangowm"
 DOTDIR="$HOME/.dotfiles"
 BUILD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dots-mangowm-build"
+BACKUP_CONFIGS=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --backup-configs|--backup) BACKUP_CONFIGS=1 ;;
+    -h|--help)
+      echo "Usage: bootstrap.sh [--backup-configs]"
+      echo "  --backup-configs  pack existing config dirs into a single tar.xz before replacing"
+      exit 0 ;;
+  esac
+done
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; CYAN='\033[0;36m'; NC='\033[0m'
 info()  { echo -e "${CYAN}::${NC} $1"; }
@@ -289,15 +302,50 @@ install_deps() {
   fi
 }
 
+backup_existing_configs() {
+  local stamp archive tmp
+  stamp=$(date +%Y%m%d-%H%M%S)
+  archive="$HOME/dots-mangowm-config-backup-${stamp}.tar.xz"
+  tmp=$(mktemp -d)
+  local found=0
+  for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
+    local target="$HOME/.config/$dir"
+    if [ -e "$target" ]; then
+      mkdir -p "$tmp/.config"
+      cp -a "$target" "$tmp/.config/$dir"
+      found=1
+    fi
+  done
+  if [ "$found" -eq 0 ]; then
+    rm -rf "$tmp"
+    info "No existing configs to back up"
+    return 0
+  fi
+  if tar -C "$tmp" -cJf "$archive" .config; then
+    ok "Existing configs backed up → $archive"
+  else
+    rm -rf "$tmp"
+    err "Failed to create config backup archive"
+  fi
+  rm -rf "$tmp"
+}
+
 link_configs() {
   info "Copying configs..."
   mkdir -p "$HOME/.config"
+  if [ "$BACKUP_CONFIGS" -eq 1 ]; then
+    backup_existing_configs
+  fi
   for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
-    target="$HOME/.config/$dir"
-    if [ -e "$target" ]; then
-      bak="$target.bak.$(date +%s)"
-      mv "$target" "$bak"
-      info "  Backed up $target → $bak"
+    local target="$HOME/.config/$dir"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      if [ "$BACKUP_CONFIGS" -eq 1 ]; then
+        rm -rf "$target"
+      else
+        local bak="$target.bak.$(date +%s)"
+        mv "$target" "$bak"
+        info "  Backed up $target → $bak"
+      fi
     fi
     cp -r "$DOTDIR/dots/.config/$dir" "$target" 2>/dev/null || true
   done
