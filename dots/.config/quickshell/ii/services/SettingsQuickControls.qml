@@ -378,6 +378,10 @@ Singleton {
             { displayName: "Windows", icon: "desktop_windows", value: "windows" }
         ]),
         "bar:Battery/Show percentage": root.optionSwitch("bar.battery.showPercentage"),
+        "bar:MangowmStatus/Enable": root.optionSwitch("bar.mangowmStatus.enable"),
+        "bar:MangowmStatus/Hide on default": root.optionSwitch("bar.mangowmStatus.hideOnDefault"),
+        "bar:MangowmStatus/Show text": root.optionSwitch("bar.mangowmStatus.showText"),
+        "bar:MangowmStatus/Notify on change": root.optionSwitch("bar.mangowmStatus.notifyOnChange"),
         "bar:Battery/Show charging": root.optionSwitch("bar.battery.showCharging"),
         "interface:Dock/Magnify": root.optionSwitch("dock.magnify"),
         "interface:Dock/Magnification": root.optionScaledSpin("dock.magnification", 110, 220, 10, 100),

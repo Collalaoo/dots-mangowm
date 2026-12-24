@@ -28,6 +28,8 @@ Item {
         { id: "right_tile",       label: "Right",     icon: "⊞" },
         { id: "vertical_scroller", label: "VScroll",  icon: "⊡" },
         { id: "vertical_tile",    label: "VTile",     icon: "⊞" },
+        { id: "vertical_grid",    label: "VGrid",     icon: "⊞" },
+        { id: "vertical_deck",    label: "VDeck",     icon: "⊡" },
         { id: "dwindle",          label: "Dwindle",   icon: "⟳" },
         { id: "fair",             label: "Fair",      icon: "⊕" },
         { id: "vertical_fair",    label: "VFair",     icon: "⊕" },

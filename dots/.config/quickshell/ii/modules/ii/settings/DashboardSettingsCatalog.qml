@@ -308,6 +308,14 @@ QtObject {
             ]
         },
         {
+            page: Translation.tr("Bar"), title: Translation.tr("MangoWM Layout"), icon: "view_column_2", requires: "mangowmStatus", cards: [
+                { type: "toggle", key: "bar:MangowmStatus/Enable", title: Translation.tr("Enable widget"), icon: "toggle_on" },
+                { type: "toggle", key: "bar:MangowmStatus/Hide on default", title: Translation.tr("Hide on default keymode"), icon: "visibility_off" },
+                { type: "toggle", key: "bar:MangowmStatus/Show text", title: Translation.tr("Show keymode text"), icon: "text_fields" },
+                { type: "toggle", key: "bar:MangowmStatus/Notify on change", title: Translation.tr("Notify on keymode change"), icon: "notifications" }
+            ]
+        },
+        {
             page: Translation.tr("Bar"), title: Translation.tr("Battery"), icon: "battery_android_full", requires: "batteryIndicator", cards: [
                 { type: "batterystyle", key: "bar:Battery/Style", title: Translation.tr("Battery style"), icon: "style", kw: "battery bar ring icon number percentage ios macos windows android" },
                 { type: "toggle", key: "bar:Battery/Show percentage", title: Translation.tr("Show percentage"), icon: "percent" },

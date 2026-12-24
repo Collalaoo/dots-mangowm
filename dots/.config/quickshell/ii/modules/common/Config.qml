@@ -589,6 +589,13 @@ Singleton {
                     property bool showPercentage: true
                     property bool showCharging: true
                 }
+                // MangoWM layout/keymode badge (port of x0d7x/mangowm-status)
+                property JsonObject mangowmStatus: JsonObject {
+                    property bool enable: true
+                    property bool hideOnDefault: false // hide widget while keymode is "default"
+                    property bool showText: true // show "[keymode]" beside the layout letter
+                    property bool notifyOnChange: true // notify-send on keymode change
+                }
                 property JsonObject utilButtons: JsonObject {
                     property bool showScreenSnip: true
                     property bool showColorPicker: true

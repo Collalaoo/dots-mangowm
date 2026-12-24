@@ -39,6 +39,7 @@ ContentPage {
         { id: "dynamicIsland",     name: Translation.tr("Dynamic Island"),     icon: "nest_wifi_pro" },
         { id: "aiUsage",           name: Translation.tr("AI Usage"),           icon: "neurology" },
         { id: "avatar",            name: Translation.tr("Avatar"),             icon: "account_circle" },
+        { id: "mangowmStatus",     name: Translation.tr("MangoWM Layout"),    icon: "view_column_2" },
     ]
 
     function availableFor(section) {
@@ -774,6 +775,39 @@ ContentPage {
                     text: Translation.tr("Charging bolt")
                     checked: Config.options.bar.battery.showCharging
                     onCheckedChanged: { Config.options.bar.battery.showCharging = checked }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "view_column_2"
+            title: Translation.tr("MangoWM Layout")
+            visible: page.isUsed("mangowmStatus")
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "toggle_on"
+                    text: Translation.tr("Enable widget")
+                    checked: Config.options.bar.mangowmStatus.enable
+                    onCheckedChanged: { Config.options.bar.mangowmStatus.enable = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "visibility_off"
+                    text: Translation.tr("Hide on default keymode")
+                    checked: Config.options.bar.mangowmStatus.hideOnDefault
+                    onCheckedChanged: { Config.options.bar.mangowmStatus.hideOnDefault = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "text_fields"
+                    text: Translation.tr("Show keymode text")
+                    checked: Config.options.bar.mangowmStatus.showText
+                    onCheckedChanged: { Config.options.bar.mangowmStatus.showText = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "notifications"
+                    text: Translation.tr("Notify on keymode change")
+                    checked: Config.options.bar.mangowmStatus.notifyOnChange
+                    onCheckedChanged: { Config.options.bar.mangowmStatus.notifyOnChange = checked }
                 }
             }
         }
