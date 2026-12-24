@@ -1,0 +1,12 @@
+[package]
+name = "mango-settings"
+version = "0.1.0"
+edition = "2021"
+description = "Terminal settings editor for MangoWM config, based on the mangowm.github.io settings app catalog"
+
+[[bin]]
+name = "mango-settings"
+path = "src/main.rs"
+
+# Intentionally dependency-free (std only) so it builds anywhere with a
+# stock Rust toolchain and no network access.
