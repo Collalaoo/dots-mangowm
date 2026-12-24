@@ -77,7 +77,7 @@ install_deps() {
       sudo pacman -S --needed --noconfirm \
         foot kitty fuzzel swaylock swayidle wl-clipboard cliphist \
         playerctl brightnessctl grim slurp hyprpicker matugen \
-        python python-pip gobject-introspection
+        python python-pip gobject-introspection wlsunset jq
       ;;
     fedora)
       sudo dnf install -y foot kitty fuzzel swaylock swayidle wl-clipboard \
@@ -107,8 +107,8 @@ link_configs() {
     fi
     cp -r "$DOTDIR/dots/.config/$dir" "$target" 2>/dev/null || true
   done
-  mkdir -p "$HOME/.config/hypr"
-  cp -r "$DOTDIR/dots/.config/hypr/hyprland/scripts" "$HOME/.config/hypr/hyprland/scripts" 2>/dev/null || true
+  # Helper scripts live inside the quickshell tree (scripts/mango/); nothing
+  # needs to be copied to ~/.config/hypr any more.
   ok "Configs copied!"
 }
 
@@ -138,7 +138,8 @@ install_deps "$DISTRO"
 link_configs
 
 echo ""
-ok "Done! Restart MangoWM or run: mangoctl reload"
+ok "Done! Start MangoWM, or reload it with: mmsg dispatch reload_config"
 echo "  Keybind cheatsheet: Super + /"
 echo "  Terminal:           Super + Enter"
 echo "  App launcher:       Super + Space"
+# mango config is validated with: mango -c ~/.config/mango/config.conf -p

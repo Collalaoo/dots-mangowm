@@ -2,14 +2,12 @@
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
-
+//@ pragma Env QT_LOGGING_RULES=qt.text.font.db.info=false
 // Remove two slashes below and adjust the value to change the UI scale
 ////@ pragma Env QT_SCALE_FACTOR=1
-
 import "modules/common"
 import "services"
 import "panelFamilies"
-
 import QtQuick
 import QtQuick.Window
 import Quickshell
@@ -18,8 +16,29 @@ import Quickshell.Io
 ShellRoot {
     id: root
 
-    // Stuff for every panel family
     ReloadPopup {}
+
+    Process {
+        id: autostartProc
+        command: ["python3", `${Directories.scriptPath}/mango/autostart.py`]
+    }
+
+    Connections {
+        target: Config
+        function onReadyChanged() {
+            if (!Config.ready) return
+
+            if (WM.compositor === "niri") {
+                Config.options.background.lockWall = ""
+                Config.options.overview.enable = false
+            }
+
+            if (Config.options.hyprland.autostartApps.enable &&
+                Config.options.hyprland.autostartApps.apps.length > 0) {
+                autostartProc.running = true
+            }
+        }
+    }
 
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme()
@@ -28,49 +47,33 @@ ShellRoot {
         ConflictKiller.load()
         Cliphist.refresh()
         Wallpapers.load()
+        Football.load()
         Updates.load()
-    }
-
-
-    // Panel families
-    property list<string> families: ["ii", "waffle"]
-    function cyclePanelFamily() {
-        const currentIndex = families.indexOf(Config.options.panelFamily)
-        const nextIndex = (currentIndex + 1) % families.length
-        Config.options.panelFamily = families[nextIndex]
-    }
-
-    component PanelFamilyLoader: LazyLoader {
-        required property string identifier
-        property bool extraCondition: true
-        active: Config.ready && Config.options.panelFamily === identifier && extraCondition
+        LyricsService.restartLyrics()
     }
     
     PanelFamilyLoader {
         identifier: "ii"
         component: IllogicalImpulseFamily {}
     }
-
     PanelFamilyLoader {
         identifier: "waffle"
         component: WaffleFamily {}
     }
 
+    readonly property list<string> families: ["ii", "waffle"]
+    function cyclePanelFamily() {
+        const i = root.families.indexOf(Config.options.panelFamily);
+        Config.options.panelFamily = root.families[(i + 1) % root.families.length];
+    }
 
-    // Shortcuts
     IpcHandler {
         target: "panelFamily"
-
-        function cycle(): void {
-            root.cyclePanelFamily()
-        }
+        function cycle(): void { root.cyclePanelFamily(); }
     }
 
-    GlobalShortcut {
-        name: "panelFamilyCycle"
-        description: "Cycles panel family"
-
-        onPressed: root.cyclePanelFamily()
+    component PanelFamilyLoader: LazyLoader {
+        required property string identifier
+        active: Config.ready && Config.options.panelFamily === identifier
     }
 }
-

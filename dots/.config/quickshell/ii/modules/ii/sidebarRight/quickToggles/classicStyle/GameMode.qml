@@ -7,35 +7,38 @@ import Quickshell.Io
 QuickToggleButton {
     id: root
     buttonIcon: "gamepad"
-    toggled: false
+    toggled: toggled
 
-    readonly property string mangoConfig: Directories.homePath + "/.config/mango/General.conf"
+    readonly property var gameModeSets: ({
+        "animations": "0", "shadows": "0", "blur": "0",
+        "gap_inner_horizontal": "0", "gap_inner_vertical": "0",
+        "gap_outer_horizontal": "0", "gap_outer_vertical": "0",
+        "border_px": "1", "border_radius": "0", "allow_tearing": "1"
+    })
 
-    function configSet(key, value) {
-        Quickshell.execDetached(["bash", "-c",
-            "grep -q '^" + key + "=' " + root.mangoConfig +
-            " && sed -i 's/^" + key + "=.*/" + key + "=" + value + "/' " + root.mangoConfig +
-            " || echo '" + key + "=" + value + "' >> " + root.mangoConfig
-        ]);
+    function _applySets() {
+        let parts = [];
+        for (const k in root.gameModeSets) parts.push(`mmsg dispatch setoption,${k},${root.gameModeSets[k]}`);
+        Quickshell.execDetached(["bash", "-c", parts.join("; ")]);
     }
 
     onClicked: {
-        root.toggled = !root.toggled
+        root.toggled = !root.toggled;
         if (root.toggled) {
-            configSet("general.gaps_in", "0")
-            configSet("general.gaps_out", "0")
-            configSet("general.border_size", "1")
-            configSet("decoration.rounding", "0")
-            configSet("general.allow_tearing", "1")
+            root._applySets();
         } else {
-            configSet("general.gaps_in", "4")
-            configSet("general.gaps_out", "5")
-            configSet("general.border_size", "1")
-            configSet("decoration.rounding", "18")
-            configSet("general.allow_tearing", "1")
+            // setoption is temporary: reloading drops the game-mode values.
+            Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
         }
     }
-
+    Process {
+        id: fetchActiveState
+        running: true
+        command: ["bash", "-c", `test "$(python3 ${HyprlandConfig.configuratorScriptPath} --dump ${HyprlandConfig.generalPath} ${HyprlandConfig.overridesPath} | jq -r '.animations // "1"')" = "0"`]
+        onExited: (exitCode, exitStatus) => {
+            root.toggled = exitCode === 0;
+        }
+    }
     StyledToolTip {
         text: Translation.tr("Game mode")
     }

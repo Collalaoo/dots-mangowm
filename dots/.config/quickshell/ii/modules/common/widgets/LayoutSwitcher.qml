@@ -16,44 +16,50 @@ Item {
 
     signal layoutChanged(string layout)
 
+    // MangoWM layout names (mmsg dispatch setlayout,<name>); symbols from
+    // `mmsg get layouts` are mapped back to names for display.
     readonly property var layouts: [
-        { id: "tile",     label: "Tile",      icon: "⊞" },
-        { id: "monocle",  label: "Monocle",   icon: "⊟" },
-        { id: "dwindle",  label: "Dwindle",   icon: "⊡" },
-        { id: "grid",     label: "Grid",      icon: "⊞" },
-        { id: "spiral",   label: "Spiral",    icon: "⟳" },
-        { id: "float",    label: "Float",     icon: "⊕" },
+        { id: "tile",             label: "Tile",      icon: "⊞" },
+        { id: "scroller",         label: "Scroller",  icon: "⊟" },
+        { id: "grid",             label: "Grid",      icon: "⊞" },
+        { id: "monocle",          label: "Monocle",   icon: "⊡" },
+        { id: "deck",             label: "Deck",      icon: "⊞" },
+        { id: "center_tile",      label: "Center",    icon: "⊟" },
+        { id: "right_tile",       label: "Right",     icon: "⊞" },
+        { id: "vertical_scroller", label: "VScroll",  icon: "⊡" },
+        { id: "vertical_tile",    label: "VTile",     icon: "⊞" },
+        { id: "dwindle",          label: "Dwindle",   icon: "⟳" },
+        { id: "fair",             label: "Fair",      icon: "⊕" },
+        { id: "vertical_fair",    label: "VFair",     icon: "⊕" },
     ]
-
-    Timer {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered: fetchLayout()
-    }
+    readonly property var symbolToName: ({
+        "T": "tile", "S": "scroller", "G": "grid", "M": "monocle", "K": "deck",
+        "CT": "center_tile", "RT": "right_tile", "VS": "vertical_scroller",
+        "VT": "vertical_tile", "VG": "vertical_grid", "VK": "vertical_deck",
+        "DW": "dwindle", "F": "fair", "VF": "vertical_fair"
+    })
 
     function fetchLayout() {
-        Process.exec("mmsg", ["-g", "-l"], function(result) {
-            if (result.exitCode == 0 && result.stdout) {
-                var raw = result.stdout.trim()
-                var id = raw
-                if (raw.indexOf(":") >= 0) {
-                    var parts = raw.split(":")
-                    if (parts.length > 1) id = parts[1].toLowerCase()
-                }
-                if (id != root.currentLayout) {
-                    root.currentLayout = id
-                    root.layoutChanged(id)
-                }
-            }
-        })
+        const m = HyprlandData.focusedMonitor;
+        if (!m) return;
+        const id = root.symbolToName[m.layoutSymbol] ?? m.layout ?? root.currentLayout;
+        if (id && id !== root.currentLayout) {
+            root.currentLayout = id;
+            root.layoutChanged(id);
+        }
     }
 
+    Connections {
+        target: HyprlandData
+        function onMonitorsChanged() { root.fetchLayout(); }
+        function onWorkspacesChanged() { root.fetchLayout(); }
+    }
+    Component.onCompleted: fetchLayout()
+
     function switchTo(layoutId) {
-        Process.exec("mmsg", ["-s", "-l", layoutId], function() {
-            root.currentLayout = layoutId
-            root.layoutChanged(layoutId)
-        })
+        HyprlandData.dispatchMango("setlayout", layoutId);
+        root.currentLayout = layoutId;
+        root.layoutChanged(layoutId);
     }
 
     function cycle() {
@@ -96,7 +102,7 @@ Item {
     Popup {
         id: layoutPanel
         width: 280
-        height: 340
+        height: 420
         modal: true
 
         background: Rectangle {

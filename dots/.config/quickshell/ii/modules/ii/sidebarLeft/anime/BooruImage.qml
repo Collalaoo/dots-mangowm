@@ -10,7 +10,6 @@ import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
-
 Button {
     id: root
     property var imageData
@@ -146,9 +145,9 @@ Button {
                             buttonText: Translation.tr("Open file link")
                             onClicked: {
                                 root.showActions = false
-                                HyprlandData.dispatch("hl.config({cursor = {no_warps = true}})")
+                                HyprlandData.dispatchMango("setoption", "warp_cursor,0")
                                 Qt.openUrlExternally(root.imageData.file_url)
-                                HyprlandData.dispatch("hl.config({cursor = {no_warps = false}})")
+                                HyprlandData.dispatchMango("setoption", "warp_cursor,1")
                             }
                         }
                         MenuButton {
@@ -159,9 +158,9 @@ Button {
                             enabled: root.imageData.source && root.imageData.source.length > 0
                             onClicked: {
                                 root.showActions = false
-                                HyprlandData.dispatch("hl.config({cursor = {no_warps = true}})")
+                                HyprlandData.dispatchMango("setoption", "warp_cursor,0")
                                 Qt.openUrlExternally(root.imageData.source)
-                                HyprlandData.dispatch("hl.config({cursor = {no_warps = false}})")
+                                HyprlandData.dispatchMango("setoption", "warp_cursor,1")
                             }
                         }
                         MenuButton {

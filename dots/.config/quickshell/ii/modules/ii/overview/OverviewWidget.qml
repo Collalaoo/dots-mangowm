@@ -1,3 +1,4 @@
+
 pragma ComponentBehavior: Bound
 import qs
 import qs.services
@@ -9,7 +10,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-
 Item {
     id: root
     required property var screen
@@ -19,7 +19,7 @@ Item {
     readonly property int effectiveActiveWorkspaceId: Math.max(1, Math.min(100, monitor?.activeWorkspace?.id ?? 1))
     readonly property int workspacesShown: Config.options.overview.rows * Config.options.overview.columns
     readonly property int workspaceGroup: Math.floor((effectiveActiveWorkspaceId - 1) / workspacesShown)
-    property bool monitorIsFocused: (HyprlandData.focusedMonitorName == monitor.name)
+    property bool monitorIsFocused: (HyprlandData.focusedMonitor?.name == monitor.name)
     property var windows: HyprlandData.windowList
     property var windowByAddress: HyprlandData.windowByAddress
     property var windowAddresses: HyprlandData.addresses
@@ -72,6 +72,12 @@ Item {
     }
     Rectangle { // Background
         id: overviewBackground
+        WindowGlass {
+            anchors.fill: parent
+            glassEnabled: (parent?.color.a ?? 0) > 0
+            cardRadius: parent?.radius ?? 0
+            tint: parent?.color ?? 'transparent'
+        }
         property real padding: 10
         anchors.fill: parent
         anchors.margins: Appearance.sizes.elevationMargin
@@ -79,7 +85,7 @@ Item {
         implicitWidth: workspaceColumnLayout.implicitWidth + padding * 2
         implicitHeight: workspaceColumnLayout.implicitHeight + padding * 2
         radius: root.largeWorkspaceRadius + padding
-        color: Appearance.colors.colBackgroundSurfaceContainer
+        color: Appearance.colors.colUiSurfaceContainer
 
         Column { // Workspaces
             id: workspaceColumnLayout
@@ -176,8 +182,7 @@ Item {
                     values: {
                         // console.log(JSON.stringify(ToplevelManager.toplevels.values.map(t => t), null, 2))
                         return ToplevelManager.toplevels.values.filter((toplevel) => {
-                            const address = `0x${toplevel.var?.address}`
-                            var win = windowByAddress[address]
+                            var win = HyprlandData.clientForToplevel(toplevel)
                             const inWorkspaceGroup = (root.workspaceGroup * root.workspacesShown < win?.workspace?.id && win?.workspace?.id <= (root.workspaceGroup + 1) * root.workspacesShown)
                             return inWorkspaceGroup;
                         })
@@ -188,14 +193,18 @@ Item {
                     required property var modelData
                     property int monitorId: windowData?.monitor
                     property var monitor: HyprlandData.monitors.find(m => m.id == monitorId)
-                    property var address: `0x${modelData.var.address}`
+                    property var address: HyprlandData.clientForToplevel(modelData)?.address ?? ""
                     toplevel: modelData
                     monitorData: this.monitor
                     scale: root.scale
                     widgetMonitor: HyprlandData.monitors.find(m => m.id == root.monitor.id)
                     windowData: windowByAddress[address]
+                    workspaceWidth: root.workspaceImplicitWidth
+                    workspaceHeight: root.workspaceImplicitHeight
 
                     property bool atInitPosition: (initX == x && initY == y)
+                    property real dragStartX: 0
+                    property real dragStartY: 0
 
                     // Offset on the canvas
                     property int workspaceColIndex: getWsColumn(windowData?.workspace.id)
@@ -253,20 +262,59 @@ Item {
                         onPressed: (mouse) => {
                             root.draggingFromWorkspace = windowData?.workspace.id
                             window.pressed = true
+                            window.dragging = true
+                            // Stop any lingering Behavior animation from previous release
+                            window.x = window.x
+                            window.y = window.y
+                            window.dragStartX = window.x
+                            window.dragStartY = window.y
                             window.Drag.active = true
                             window.Drag.source = window
                             window.Drag.hotSpot.x = mouse.x
                             window.Drag.hotSpot.y = mouse.y
-                            // console.log(`[OverviewWindow] Dragging window ${windowData?.address} from position (${window.x}, ${window.y})`)
                         }
                         onReleased: {
                             const targetWorkspace = root.draggingTargetWorkspace
                             window.pressed = false
+                            window.dragging = false
                             window.Drag.active = false
                             root.draggingFromWorkspace = -1
                             if (targetWorkspace !== -1 && targetWorkspace !== windowData?.workspace.id) {
-                                HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
-                                updateWindowPosition.restart()
+                                if (!window.windowData.floating) {
+                                    HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
+                                    // Animate non-float: predict final size (will fill workspace if alone)
+                                    const targetColIndex = getWsColumn(targetWorkspace)
+                                    const targetRowIndex = getWsRow(targetWorkspace)
+                                    const targetXOffset = (root.workspaceImplicitWidth + workspaceSpacing) * targetColIndex
+                                    const targetYOffset = (root.workspaceImplicitHeight + workspaceSpacing) * targetRowIndex
+                                    // Check if target workspace will have other windows
+                                    var otherWinCount = 0
+                                    var toplevels = ToplevelManager.toplevels.values
+                                    for (var i = 0; i < toplevels.length; i++) {
+                                        var t = toplevels[i]
+                                        var w = HyprlandData.clientForToplevel(t)
+                                        if (!w) continue
+                                        if (w.address === window.windowData?.address) continue
+                                        if (w && !w.floating && w.workspace?.id === targetWorkspace) otherWinCount++
+                                    }
+                                    // If alone, use workspace size for centering; otherwise use current window size
+                                    var finalW = otherWinCount === 0 ? root.workspaceImplicitWidth : window.width
+                                    var finalH = otherWinCount === 0 ? root.workspaceImplicitHeight : window.height
+                                    window.x = targetXOffset + (root.workspaceImplicitWidth - finalW) / 2
+                                    window.y = targetYOffset + (root.workspaceImplicitHeight - finalH) / 2
+                                } else {
+                                    // Float: keep consistent screen position across workspaces
+                                    HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
+                                    // Use captured dragStart position (most accurate) instead of initX (may be stale)
+                                    const percentageX = (window.dragStartX - xOffset) / root.workspaceImplicitWidth
+                                    const percentageY = (window.dragStartY - yOffset) / root.workspaceImplicitHeight
+                                    const targetColIndex = getWsColumn(targetWorkspace)
+                                    const targetRowIndex = getWsRow(targetWorkspace)
+                                    const targetXOffset = (root.workspaceImplicitWidth + workspaceSpacing) * targetColIndex
+                                    const targetYOffset = (root.workspaceImplicitHeight + workspaceSpacing) * targetRowIndex
+                                    window.x = targetXOffset + percentageX * root.workspaceImplicitWidth
+                                    window.y = targetYOffset + percentageY * root.workspaceImplicitHeight
+                                }
                             }
                             else {
                                 if (!window.windowData.floating) {
@@ -283,10 +331,10 @@ Item {
 
                             if (event.button === Qt.LeftButton) {
                                 GlobalStates.overviewOpen = false
-                                HyprlandData.dispatch(`hl.dsp.focus({window = "address:${windowData.address}"})`)
+                                HyprlandData.dispatch(`hl.dsp.focus({ window = "address:${windowData.address}" })`)
                                 event.accepted = true
                             } else if (event.button === Qt.MiddleButton) {
-                                HyprlandData.dispatch(`hl.dsp.window.close({window = "address:${windowData.address}"})`)
+                                HyprlandData.dispatch(`hl.dsp.window.close({ window = "address:${windowData.address}" })`)
                                 event.accepted = true
                             }
                         }

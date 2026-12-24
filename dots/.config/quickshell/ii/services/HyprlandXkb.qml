@@ -5,10 +5,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.modules.common
+import qs.services
 
+/**
+ * MangoWM keyboard layout service (same shape as the Hyprland/Niri ones).
+ * `mmsg get keyboardlayout` returns the active layout code directly
+ * (e.g. "us"), and `mmsg watch keyboardlayout` streams changes.
+ */
 Singleton {
     id: root
-
     property list<string> layoutCodes: []
     property var cachedLayoutCodes: ({})
     property string currentLayoutName: ""
@@ -19,10 +24,25 @@ Singleton {
     onCurrentLayoutNameChanged: root.updateLayoutCode()
 
     function updateLayoutCode() {
+        if (!root.currentLayoutName) return;
         if (cachedLayoutCodes.hasOwnProperty(currentLayoutName)) {
             root.currentLayoutCode = cachedLayoutCodes[currentLayoutName];
+        } else if (/^[a-z]{2,3}([,_-].*)?$/.test(root.currentLayoutName)) {
+            // mmsg already reports a code; keep it as the display code.
+            root.currentLayoutCode = root.currentLayoutName.split(/[,;+]/)[0];
         } else {
             getLayoutProc.running = true;
+        }
+    }
+
+    function _applyLayout(code) {
+        if (!code) return;
+        const parts = String(code).split(/[,;+]/).map(s => s.trim()).filter(s => s.length > 0);
+        if (parts.length > 0) root.layoutCodes = parts;
+        const active = parts.length > 0 ? parts[0] : String(code);
+        if (active !== root.currentLayoutName) {
+            root.currentLayoutName = active;
+            Config.options.osk.layout = active.split(" (")[0];
         }
     }
 
@@ -31,21 +51,15 @@ Singleton {
         command: ["cat", root.baseLayoutFilePath]
         stdout: StdioCollector {
             onStreamFinished: {
-                var lines = text.split("\n");
-                var target = root.currentLayoutName;
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
-                    if (!line || line.startsWith("!")) continue;
-                    var m = line.match(/^\s*(\S+)\s+(.+)$/);
+                const lines = text.split("\n");
+                const target = root.currentLayoutName;
+                for (const line of lines) {
+                    const t = line.trim();
+                    if (!t || t.startsWith("!")) continue;
+                    const m = t.match(/^\s*(\S+)\s+(.+)$/);
                     if (m && m[2] === target) {
                         root.cachedLayoutCodes[m[2]] = m[1];
                         root.currentLayoutCode = m[1];
-                        return;
-                    }
-                    var mv = line.match(/^\s*(\S+)\s+(\S+)\s+(.+)$/);
-                    if (mv && mv[3] === target) {
-                        root.cachedLayoutCodes[mv[3]] = mv[2] + mv[1];
-                        root.currentLayoutCode = mv[2] + mv[1];
                         return;
                     }
                 }
@@ -55,34 +69,49 @@ Singleton {
 
     Process {
         id: fetchKbLayout
-        running: true
-        command: ["mmsg", "-g", "-k"]
+        command: ["mmsg", "get", "keyboardlayout"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { const j = JSON.parse(text); if (j && j.layout) root._applyLayout(j.layout); }
+                catch (e) { console.log("[HyprlandXkb] parse:", e); }
+            }
+        }
+    }
+
+    Process {
+        id: watchKbLayout
+        command: ["mmsg", "watch", "keyboardlayout"]
+        stdout: SplitParser {
+            splitMarker: "\n"
+            onRead: (line) => {
+                if (!line || line.trim().length === 0) return;
+                try { const j = JSON.parse(line); if (j && j.layout) root._applyLayout(j.layout); } catch (e) {}
+            }
+        }
+        onExited: (code, status) => kbRestart.restart()
+    }
+    Timer { id: kbRestart; interval: 1000; onTriggered: { if (WM.compositor === "mango" || WM.compositor === "unknown") watchKbLayout.running = true; } }
+
+    // layoutCodes seed: xkb_rules_layout from the Mango config.
+    Process {
+        id: fetchConfiguredLayouts
+        command: ["python3", HyprlandConfig.configuratorScriptPath, "--dump",
+                  HyprlandConfig.generalPath, HyprlandConfig.overridesPath]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var line = text.trim();
-                    var parts = line.split(/\s+/);
-                    if (parts.length >= 3 && parts[1] === "kb_layout") {
-                        var layout = parts.slice(2).join(" ");
-                        var codes = layout.split(/[,;+]/);
-                        var prevLength = root.layoutCodes.length;
-                        root.layoutCodes = codes.map(function(c) { return c.trim(); }).filter(function(c) { return c.length > 0; });
-                        if (codes.length > 0) {
-                            var activeLayout = codes[0].trim();
-                            if (activeLayout !== root.currentLayoutName) {
-                                root.currentLayoutName = activeLayout;
-                            }
-                        }
-                    }
+                    const flat = JSON.parse(text);
+                    const raw = flat["xkb_rules_layout"] ?? "";
+                    if (raw) root.layoutCodes = raw.split(",").map(s => s.trim()).filter(s => s.length > 0);
                 } catch (e) {}
             }
         }
     }
 
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        onTriggered: { fetchKbLayout.running = true; }
+    Component.onCompleted: {
+        if (WM.compositor !== "mango" && WM.compositor !== "unknown") return;
+        fetchKbLayout.running = true;
+        fetchConfiguredLayouts.running = true;
+        watchKbLayout.running = true;
     }
 }

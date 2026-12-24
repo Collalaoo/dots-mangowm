@@ -6,6 +6,7 @@ pragma ComponentBehavior: Bound
 
 import qs.modules.common
 import qs.modules.common.functions
+import qs.services
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -33,14 +34,14 @@ Singleton {
             return;
         }
 
-        const focusedName = HyprlandData.focusedMonitorName;
+        const focusedName = HyprlandData.focusedMonitor?.name ?? "";
         const monitor = monitors.find(m => focusedName === m.screen.name);
         if (monitor)
             monitor.setBrightness(monitor.brightness + 0.05);
     }
 
     function decreaseBrightness(): void {
-        const focusedName = HyprlandData.focusedMonitorName;
+        const focusedName = HyprlandData.focusedMonitor?.name ?? "";
         const monitor = monitors.find(m => focusedName === m.screen.name);
         if (monitor && monitor.brightness > 0) 
             monitor.setBrightness(monitor.brightness - 0.05);
@@ -202,7 +203,11 @@ Singleton {
             Connections {
                 enabled: Config.options.light.antiFlashbang.enable && Appearance.m3colors.darkmode
                 target: HyprlandData
-                function onWorkspacesChanged() {
+                function onWindowListChanged() {
+                    screenshotTimer.interval = root.contentSwitchDelay;
+                    screenshotTimer.restart();
+                }
+                function onFocusedWorkspaceChanged(id) {
                     screenshotTimer.interval = root.workspaceAnimationDelay;
                     screenshotTimer.restart();
                 }
@@ -251,13 +256,13 @@ Singleton {
         }
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "brightnessIncrease"
         description: "Increase brightness"
         onPressed: root.increaseBrightness()
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "brightnessDecrease"
         description: "Decrease brightness"
         onPressed: root.decreaseBrightness()

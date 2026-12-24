@@ -5,55 +5,46 @@ import Quickshell.Io
 import qs.services
 import "../"
 
+/**
+ * MangoWM-backed config option accessor. Reads through HyprlandOptions
+ * (mango flat config dump) and writes through HyprlandConfig.
+ */
 NestableObject {
     id: root
 
     required property string key
-    property alias fetching: fetchProc.running
-    property bool set
-    property var value
+    readonly property bool fetching: false
+    property bool set: false
+    property var value: undefined
 
-    readonly property string mangoConfig: Directories.homePath + "/.config/mango/General.conf"
-
-    Component.onCompleted: fetch()
+    Component.onCompleted: root.fetch()
 
     Connections {
         target: HyprlandConfig
-        function onReloaded() {
-            root.fetch();
-        }
+        function onReloaded() { root.fetch(); }
+    }
+    Connections {
+        target: HyprlandOptions
+        function onValuesChanged() { root._syncFromOptions(); }
     }
 
+    function _syncFromOptions() {
+        const v = HyprlandOptions.values[root.key];
+        root.set = v !== undefined;
+        if (v !== undefined) root.value = v;
+    }
     function fetch() {
-        fetchProc.command = ["grep", "^" + root.key.replace(/\./g, "\\.") + "=", root.mangoConfig];
-        fetchProc.running = true;
+        HyprlandOptions.refresh();
+        root._syncFromOptions();
     }
-
     function setValue(newValue) {
-        HyprlandConfig.set(root.key, newValue)
+        root.value = newValue;
+        root.set = true;
+        HyprlandConfig.set(root.key, newValue);
     }
-
     function reset() {
-        HyprlandConfig.reset(root.key)
-    }
-
-    Process {
-        id: fetchProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var line = text.trim();
-                if (!line) {
-                    root.value = undefined;
-                    root.set = false;
-                    return;
-                }
-                var eq = line.indexOf("=");
-                if (eq >= 0) {
-                    var val = line.substring(eq + 1).trim();
-                    root.value = val;
-                    root.set = true;
-                }
-            }
-        }
+        root.set = false;
+        HyprlandConfig.reset(root.key);
+        root.fetch();
     }
 }

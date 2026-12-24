@@ -86,12 +86,12 @@ x ls -l ~/.local/state/quickshell/.venv
 #e "Checking command existence"
 #commands=(yay pacman zypper apt dnf yum)
 #commands+=(ags agsv1)
-#commands+=(Hyprland hypr{ctl,idle,lock,picker})
+#commands+=(mango mmsg quickshell)
 #commands+=(uv)
 #for i in "${commands[@]}";do x command -v $i;done
 
 e "Checking versions"
-x Hyprland --version
+x mango --version 2>/dev/null || mmsg get version
 x _check_quickshell_version
 x _check_PKGBUILD_version
 

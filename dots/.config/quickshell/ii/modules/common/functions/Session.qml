@@ -7,8 +7,8 @@ Singleton {
     id: root
 
     function closeAllWindows() {
-        HyprlandData.windowList.forEach(function(w) {
-            if (w.pid && w.pid > 0) Quickshell.execDetached(["kill", String(w.pid)]);
+        HyprlandData.windowList.map(w => w.pid).forEach(pid => {
+            Quickshell.execDetached(["kill", pid]);
         });
     }
 
@@ -17,7 +17,11 @@ Singleton {
     }
 
     function lock() {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        if (WM.compositor === "niri") {
+            Quickshell.execDetached(["qs", "-c", "end4-pC", "ipc", "call", "lock", "activate"]);
+        } else {
+            Quickshell.execDetached(["loginctl", "lock-session"]);
+        }
     }
 
     function suspend() {
@@ -26,7 +30,13 @@ Singleton {
 
     function logout() {
         closeAllWindows();
-        Quickshell.execDetached(["pkill", "-i", "mango"]);
+        if (WM.compositor === "niri") {
+            Quickshell.execDetached(["niri", "msg", "action", "quit"]);
+        } else if (WM.compositor === "mango") {
+            Quickshell.execDetached(["mmsg", "dispatch", "quit"]);
+        } else {
+            Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
+        }
     }
 
     function launchTaskManager() {

@@ -1,59 +1,69 @@
 # dots-mangowm
 
-Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) from Hyprland → **MangoWM**.
+Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) from Hyprland → **MangoWM**, now tracking the feature-rich [pctrade/end4-pC](https://github.com/pctrade/end4-pC) shell (settings dashboard, dock tooltips/previews, desktop widgets, presets, glass theming, omni-search, VPN/lyrics/football/equalizer/online wallpapers, …) plus the MangoWM-only extras kept from this repo (Waffle panel family, cheatsheet, layout switcher, standalone settings window).
 
 ## What's ported
 
 | Component | Status |
 |-----------|--------|
-| **MangoWM config** (keybinds, rules, animations, blur, shadows) | ✅ Done |
-| **Quickshell shell** (bar, sidebars, lock, background, notifications, media, etc.) | ✅ IPC rewritten (`mmsg` API) |
+| **MangoWM config** (`config.conf` sourcing `General.conf`/`Keybinds.conf`, flat keys) | ✅ Current MangoWM format |
+| **Quickshell shell** (bar, sidebars, lock, background, notifications, media, overview, dock, settings dashboard, …) | ✅ Runs on `mmsg` JSON IPC (`get`/`watch`/`dispatch`) via `MangoBackend` + Mango-backed `HyprlandData`/`HyprlandConfig`/`HyprlandOptions`/`HyprlandXkb`/`HyprlandKeybinds` services |
 | **Material You colors** (matugen) | ✅ Unchanged |
 | **App configs** (kitty, foot, fuzzel, mpv, gtk, fish) | ✅ Unchanged |
-| **Tiling layout switcher** | ✅ Added |
-| **Lock screen** (swaylock) | ✅ Configured |
-| **Startup scripts** | ✅ Ported |
+| **Tiling layout switcher** | ✅ `LayoutSwitcher` widget (`mmsg dispatch setlayout,…`) |
+| **Lock screen** | ✅ Lock surface pushes each monitor to an empty tag and restores it after unlock |
+| **Startup / helper scripts** | ✅ In `quickshell/ii/scripts/mango/` (autostart, configurator, launchers) |
 
 ## Structure
 
 ```
 dots/.config/
-├── mango/              MangoWM compositor config
-│   ├── Keybinds.conf   All keybinds from end-4 (ported)
-│   ├── General.conf    Gaps, borders, input, gestures
-│   ├── Blur.conf       Blur settings
-│   ├── Shadows.conf    Shadow settings
-│   ├── Animations.conf Animation curves & presets
-│   ├── Rules.conf      Window & layer rules
-│   ├── Env.conf        Environment variables
-│   └── autostart.conf  Startup programs
-├── quickshell/ii/      The graphical shell (unchanged from end-4)
-│   └── services/       IPC services using real mmsg commands (tag‑based WM, plain‑text)
-├── swaylock/           Lock screen config
-├── matugen/            Color generation (unchanged)
-├── (kitty, foot, fuzzel, mpv, etc.) — all unchanged
+├── mango/               MangoWM compositor config
+│   ├── config.conf      Entry point: env=, source= includes, exec_once= autostart
+│   ├── General.conf     Flat MangoWM keys (gaps, blur, shadows, animation, input)
+│   ├── Keybinds.conf    bind/mousebind/axisbind/gesturebind (dispatchers + qs ipc)
+│   ├── Monitors.conf    Optional monitor_rule lines (written by settings UI)
+│   └── Overrides.conf   Optional shell-written settings (sourced last)
+├── quickshell/ii/       The graphical shell (end4-pC tree + Waffle family)
+│   ├── services/        WM.qml + MangoBackend.qml; Hyprland* services are Mango-backed
+│   ├── modules/waffle/  Waffle (Windows-like) panel family
+│   ├── modules/ii/cheatsheet/
+│   └── scripts/mango/   mangoconfigurator.py, autostart.py, launchers
+├── swaylock/            Lock screen config
+├── matugen/             Color generation (unchanged)
+├── hypr/                Legacy Hyprland lua (unused under MangoWM; matugen templates only)
+└── (kitty, foot, fuzzel, mpv, etc.)
 ```
+
+The shell is launched as `qs -c ii`. Panel family (`ii` or `waffle`) is selected in shell settings; cycle it with `qs -c ii ipc call panelFamily cycle`.
 
 ## Requirements
 
-- [MangoWM](https://github.com/mangowm/mangowm) — tiling Wayland compositor
+- [MangoWM](https://github.com/mangowm/mangowm) — tiling Wayland compositor (recent, with JSON `mmsg` IPC)
 - [Quickshell](https://quickshell.outfoxxed.me/) — QtQuick widget system
-- Python deps: `matugen` (Material color generation)
+- Python deps: `matugen` (Material color generation), `jq`, `wlsunset` (night light)
+
+Validate the compositor config before starting:
+
+```sh
+mango -c ~/.config/mango/config.conf -p
+```
 
 ## Install
 
-**One-liner (recommended):**
 ```sh
 bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
 ```
+or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
 
-**Or manually:**
-```sh
-git clone https://github.com/Collalaoo/dots-mangowm.git ~/.dotfiles
-cd ~/.dotfiles
-bash bootstrap.sh
-```
+## MangoWM notes / known limits
+
+- Hyprland-style settings keys are translated to flat MangoWM keys (`HyprlandConfig.keyMap`); keys with no MangoWM equivalent (e.g. `decoration:screen_shader`) are dropped instead of written.
+- Hyprland global-shortcut toggles are triggered from `Keybinds.conf` via `qs -c ii ipc call …`. Release/hold-style shortcuts (hold Super for workspace numbers, Super-release search) have no MangoWM equivalent and are not bound.
+- `HyprlandFocusGrab` dismissal only works on Hyprland; under MangoWM panels close via their own toggles/Esc handlers.
+- Night light uses `wlsunset` (`hyprctl hyprsunset` IPC is Hyprland-only).
+- Pixel-drag window moves in the overview are ignored (tiling-first); tag-to-tag moves work.
 
 ## Credits
 
-Based on [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) — all credit for the shell design goes to end-4.
+Based on [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) with features from [pctrade/end4-pC](https://github.com/pctrade/end4-pC) — all credit for the shell design goes to their authors.

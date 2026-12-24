@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 import qs
+import qs.services
 import QtQuick
 import Quickshell
 import Quickshell.Io
-
 Scope {
     id: root
 
@@ -11,7 +11,7 @@ Scope {
         GlobalStates.screenTranslatorOpen = false
     }
 
-    readonly property var currentScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitorName) ?? null
+    readonly property var currentScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitor?.name) ?? null
     
     Loader {
         id: translatorLoader
@@ -47,7 +47,7 @@ Scope {
         }
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "screenTranslate"
         description: "Translates screen content"
         onPressed: root.translate()
