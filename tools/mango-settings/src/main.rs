@@ -638,5 +638,13 @@ mod tests {
     fn catalog_is_populated() {
         assert!(OPTIONS.len() > 200, "got {}", OPTIONS.len());
         assert!(LAYOUTS.contains(&"dwindle"));
+        // mango >= 0.19-only keys appended by the generator (defaults from
+        // mangowm/mango src/config/option_defs.c set_value_default)
+        assert_eq!(opt("animation_duration_overview").default, "300");
+        assert_eq!(opt("cursor_open_warp").default, "0");
+        assert_eq!(opt("workspace_overview_gap").default, "5");
+        assert_eq!(opt("workspace_overview_scroll_direction").default, "vertical");
+        assert!(validate(opt("workspace_overview_scroll_direction"), "horizontal").is_ok());
+        assert!(validate(opt("workspace_overview_scroll_direction"), "diagonal").is_err());
     }
 }

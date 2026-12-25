@@ -2,7 +2,7 @@
 
 A small terminal editor for MangoWM config files, based on the
 [mangowm.github.io settings app](https://mangowm.github.io/settings/):
-same option catalog (241 options: keys, types, defaults, ranges,
+same option catalog (247 options: 241 from the 0.18.6 web schema + 6 mango >= 0.19 additions, keys, types, defaults, ranges,
 enums, categories), same "differs from default" idea, but as a
 dependency-free CLI/interactive program instead of a web GUI.
 

@@ -29,6 +29,42 @@ const { CATEGORIES, GLOBAL_CATEGORY_ORDER } = await import(join(stage, "categori
 const { LAYOUTS } = await import(join(stage, "layouts.ts"));
 const { MANGO_VERSION } = await import(join(stage, "version.ts"));
 
+// Options present in mango >= 0.19 (mangowm/mango src/config/option_defs.c:
+// set_value_default + CLAMP ranges) but missing from the 0.18.6 web schema.
+// Appended only when absent from GLOBALS, so a future schema that gains
+// them wins automatically.
+const EXTRA_GLOBALS = [
+  { key: "animation_duration_overview", type: "int", default: 300, min: 0, max: 50000,
+    label: "Overview Animation Duration",
+    description: "Overview enter and exit animation duration (ms). mango >= 0.19 only.",
+    category: "animation", aliases: ["overview duration", "overview ms"] },
+  { key: "cursor_open_warp", type: "bool", default: false,
+    label: "Cursor Open Warp",
+    description: "Warp cursor when opening a window. mango >= 0.19 only.",
+    category: "behaviour", aliases: ["warp on open"] },
+  { key: "workspace_overview_border_width", type: "int", default: 2, min: 0, max: 100,
+    label: "Workspace Overview Border Width",
+    description: "Border width in the workspace overview grid. mango >= 0.19 only.",
+    category: "layout", aliases: ["overview border"] },
+  { key: "workspace_overview_gap", type: "int", default: 5, min: 0, max: 1000,
+    label: "Workspace Overview Gap",
+    description: "Gap between windows in the workspace overview grid. mango >= 0.19 only.",
+    category: "layout", aliases: ["overview grid gap"] },
+  { key: "workspace_overview_occupied_keep_seen_tags", type: "bool", default: true,
+    label: "Workspace Overview Keep Seen Tags",
+    description: "Keep already-seen (occupied) tags visible in the workspace overview. mango >= 0.19 only.",
+    category: "layout", aliases: ["overview occupied tags"] },
+  { key: "workspace_overview_scroll_direction", type: "enum", default: "vertical",
+    options: [{ value: "vertical" }, { value: "horizontal" }],
+    label: "Workspace Overview Scroll Direction",
+    description: "Scrolling direction in the workspace overview. mango >= 0.19 only.",
+    category: "layout", aliases: ["overview scroll"] },
+];
+const EXTRA_META = Object.fromEntries(
+  EXTRA_GLOBALS.map((o) => [o.key, { category: o.category, aliases: o.aliases }])
+);
+const ALL_GLOBALS = [...GLOBALS, ...EXTRA_GLOBALS.filter((e) => !GLOBALS.some((g) => g.key === e.key))];
+
 const rustStr = (s) => {
   let out = '"';
   for (const ch of String(s)) {
@@ -94,10 +130,10 @@ lines.push("");
 lines.push("pub static OPTIONS: &[Opt] = &[");
 
 let skipped = 0;
-for (const opt of GLOBALS) {
+for (const opt of ALL_GLOBALS) {
   const kind = KIND[opt.type];
   if (!kind) { skipped++; continue; }
-  const meta = GLOBAL_META[opt.key] ?? {};
+  const meta = GLOBAL_META[opt.key] ?? EXTRA_META[opt.key] ?? {};
   const category = meta.category ?? DEFAULT_CAT;
   const aliases = (meta.aliases ?? []).join(", ");
   const opts = opt.type === "enum" ? (opt.options ?? []).map((o) => String(o.value)) : [];
@@ -120,4 +156,4 @@ for (const opt of GLOBALS) {
 lines.push("];");
 lines.push("");
 writeFileSync(outPath, lines.join("\n"));
-console.log(`wrote ${outPath}: ${GLOBALS.length} globals, ${skipped} skipped`);
+console.log(`wrote ${outPath}: ${ALL_GLOBALS.length} globals, ${skipped} skipped`);
