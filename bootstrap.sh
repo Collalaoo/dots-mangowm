@@ -359,6 +359,10 @@ link_configs() {
   done
   # Helper scripts live inside the quickshell tree (scripts/mango/); nothing
   # needs to be copied to ~/.config/hypr any more.
+  # Starter wallpapers: also seed ~/Pictures/Wallpapers (the wallpaper
+  # selector's default folder) without overwriting existing files.
+  mkdir -p "$HOME/Pictures/Wallpapers"
+  cp -n "$DOTDIR/dots/.config/quickshell/ii/assets/images/"*.jpg "$HOME/Pictures/Wallpapers/" 2>/dev/null || true
   ok "Configs copied!"
 }
 
