@@ -67,3 +67,6 @@ or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
 ## Credits
 
 Based on [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) with features from [pctrade/end4-pC](https://github.com/pctrade/end4-pC) — all credit for the shell design goes to their authors.
+
+
+spetial thanks bor Bogdan8266 (https://github.com/Bogdan8266) contributor and tester
