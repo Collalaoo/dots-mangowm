@@ -7,6 +7,7 @@ import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 PopupWindow {
     id: root
     required property Item group

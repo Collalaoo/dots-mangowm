@@ -147,7 +147,7 @@ Singleton {
 
         function refresh(): void { root.refresh(); }
         function cycle(): void { root.cycle(1); }
-        function setLayout(code): void { root.setLayoutByCode(String(code)); }
+        function setLayout(code: string): void { root.setLayoutByCode(code); }
         function getStatus(): string {
             return JSON.stringify({
                 layout: root.layoutCode,

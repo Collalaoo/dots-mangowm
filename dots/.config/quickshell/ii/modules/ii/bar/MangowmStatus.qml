@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.services
 import QtQuick
@@ -146,7 +147,7 @@ MouseArea {
             StyledText {
                 text: Translation.tr("MangoWM layout")
                 color: Appearance.colors.colOnLayer1
-                font.pixelSize: Appearance.font.pixelSize.medium
+                font.pixelSize: Appearance.font.pixelSize.normal
                 font.bold: true
             }
 

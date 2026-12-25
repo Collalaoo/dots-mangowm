@@ -165,7 +165,11 @@ install_mangowm() {
       fi
       ;;
     fedora)
-      if sudo dnf install -y mango; then return 0; fi
+      if sudo dnf install -y mango; then
+        # Fedora 44+ splits the mmsg IPC client into mango-contrib
+        sudo dnf install -y mango-contrib >/dev/null 2>&1 || true
+        return 0
+      fi
       info "mango package unavailable, building from source"; install_build_deps fedora; build_mangowm_source
       ;;
     void)

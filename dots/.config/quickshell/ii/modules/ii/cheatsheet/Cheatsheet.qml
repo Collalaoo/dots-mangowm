@@ -8,6 +8,7 @@ import Qt.labs.synchronizer
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 
 Scope { // Scope
