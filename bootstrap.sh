@@ -366,6 +366,18 @@ link_configs() {
   ok "Configs copied!"
 }
 
+ensure_qs_alias() {
+  # Every bind/autostart in the configs invokes the shell as `qs`.
+  # Some packages ship only the `quickshell` binary — alias it if needed.
+  if ! have qs && have quickshell; then
+    if sudo ln -sf "$(command -v quickshell)" /usr/local/bin/qs 2>/dev/null; then
+      info "Created /usr/local/bin/qs -> $(command -v quickshell)"
+    else
+      info "Could not create qs symlink — shell binds call qs; fix: sudo ln -s $(command -v quickshell) /usr/local/bin/qs"
+    fi
+  fi
+}
+
 install_mango_settings() {
   # Optional Rust helper from tools/mango-settings (std-only, builds offline).
   if ! have cargo; then
@@ -429,6 +441,7 @@ fi
 
 install_mangowm "$DISTRO"
 install_quickshell "$DISTRO"
+ensure_qs_alias
 install_deps "$DISTRO"
 link_configs
 install_mango_settings
