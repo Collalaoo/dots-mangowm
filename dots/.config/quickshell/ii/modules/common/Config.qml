@@ -80,6 +80,24 @@ Singleton {
 
             property string panelFamily: "ii" // "ii", "waffle"
 
+            property JsonObject waffles: JsonObject {
+                property JsonObject bar: JsonObject {
+                    property bool bottom: false // Instead of top
+                    property bool leftAlignApps: false // false = centered like Windows 11
+                }
+                property JsonObject actionCenter: JsonObject {
+                    property list<string> toggles: ["network", "bluetooth", "darkMode", "nightLight", "notifications", "screenSnip"]
+                }
+                property JsonObject tweaks: JsonObject {
+                    property bool smootherMenuAnimations: false
+                    property bool smootherSearchBar: false
+                    property bool switchHandlePositionFix: false
+                }
+                property JsonObject calendar: JsonObject {
+                    property bool force2CharDayOfWeek: false
+                }
+            }
+
             property JsonObject policies: JsonObject {
                 property int ai: 1 // 0: No | 1: Yes | 2: Local
                 property int weeb: 1 // 0: No | 1: Open | 2: Closet

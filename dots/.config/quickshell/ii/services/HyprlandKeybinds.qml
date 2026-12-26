@@ -36,46 +36,46 @@ Singleton {
             const body = descMatch ? rest.slice(0, descMatch.index).trim() : rest;
             const parts = body.split(",");
             if (parts.length < 3) continue;
-            const modField = parts[0].trim();
-            const mods = (modField === "" || /^none$/i.test(modField))
-                ? [] : modField.split("+").map(s => s.trim()).filter(s => s.length > 0)
-                      .map(s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
-            // old comma-separated modifiers (SUPER,CTRL,Key,...) support
-            let idx = 0;
-            const modNames = ["SUPER", "CTRL", "CONTROL", "ALT", "SHIFT", "MOD1", "MOD2", "MOD3", "MOD4", "NONE"];
-            const extraMods = [];
-            while (idx + 1 < parts.length && modNames.indexOf(parts[idx].trim().toUpperCase()) >= 0
-                   && parts[idx + 1].trim().length > 0
-                   && !/^(spawn|spawn_shell|killclient|view|tag|focusdir|focusmon|setlayout|switch_layout|reload_config|quit|toggle|toggleglobal|togglefloating|togglefullscreen|zoom|exchange_client|move_client|incnmaster|setmfact|incgaps|togglegaps|minimized|centerwin|smartmovewin|smartresizewin|movewin|resizewin)/i.test(parts[idx + 1].trim())) {
-                // Only consume comma-mods if the first field was a lone modifier
-                // and there are 4+ comma fields before the dispatcher.
-                if (parts.length < 4) break;
-                extraMods.push(parts[idx].trim());
-                idx++;
-                const probe = parts[idx + 1]?.trim().toUpperCase() ?? "";
-                if (modNames.indexOf(probe) < 0) break;
-            }
-            const allMods = mods.concat(extraMods.map(s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase())
-                .filter(s => /^none$/i.test(s) === false));
-            const key = (parts[idx + 1] ?? "").trim();
-            const action = parts.slice(idx + 2).join(",").trim();
+            // Mango format: MODS(+joined),KEY,DISPATCHER,ARGS.
+            // Also accept the old Hyprland comma-modifier form
+            // (SUPER,SHIFT,KEY,...) by consuming leading modifier fields
+            // only while the NEXT field is itself a known modifier.
+            const MOD_NAMES = ["SUPER", "CTRL", "CONTROL", "ALT", "SHIFT", "MOD1", "MOD2", "MOD3", "MOD4", "MOD5", "NONE"];
+            let modEnd = 0;
+            while (modEnd + 1 < parts.length && MOD_NAMES.indexOf(parts[modEnd + 1].trim().toUpperCase()) >= 0)
+                modEnd++;
+            const mods = parts.slice(0, modEnd + 1)
+                .flatMap(field => field.split("+"))
+                .map(s => s.trim()).filter(s => s.length > 0)
+                .map(s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase())
+                .filter(s => !/^none$/i.test(s));
+            const key = (parts[modEnd + 1] ?? "").trim();
+            const action = parts.slice(modEnd + 2).join(",").trim();
             if (!key) continue;
             let category = "General";
-            let description = desc;
             const catMatch = desc.match(/^([^:]+):\s*(.*)$/);
-            if (catMatch) { category = catMatch[1].trim(); description = catMatch[2].trim(); }
-            if (!description) description = action;
-            const displayMods = allMods.filter(s => !/^none$/i.test(s));
+            if (catMatch) category = catMatch[1].trim();
+            // The cheatsheet splits "Category: Text" itself (isCategory /
+            // transformDescription), so keep the prefix in description.
+            const description = desc || action;
+            // Cheatsheet renders mods from an int bitmask (Hyprland layout:
+            // Shift=1<<0, Caps=1<<1, Ctrl=1<<2, Alt=1<<3, Mod2=1<<4,
+            // Mod3=1<<5, Super=1<<6, Mod5=1<<7).
+            const MOD_BITS = { "Shift": 1, "Caps": 2, "CapsLock": 2, "Ctrl": 4, "Control": 4, "Alt": 8, "Mod1": 8, "Mod2": 16, "Mod3": 32, "Super": 64, "Mod4": 64, "Mod5": 128 };
+            let modmask = 0;
+            for (const m of mods) modmask |= (MOD_BITS[m] ?? 0);
             binds.push({
                 description: description,
                 comment: desc || description,
                 category: category,
-                modmask: (displayMods.join(" + ") + (displayMods.length ? " + " : "") + key).trim(),
-                mods: displayMods,
+                modmask: modmask,
+                mods: mods,
                 key: key,
                 action: action
             });
-            if (groups.indexOf(category) < 0) groups.push(category);
+            // Only real "Category: ..." prefixes become cheatsheet sections;
+            // undescribed binds fall into the cheatsheet's Uncategorized list.
+            if (catMatch && groups.indexOf(category) < 0) groups.push(category);
         }
     }
 
