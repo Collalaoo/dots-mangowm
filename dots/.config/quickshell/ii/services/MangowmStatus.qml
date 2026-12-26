@@ -47,12 +47,48 @@ Singleton {
     readonly property string layoutGlyph: currentMeta.glyph
 
     property bool _initialized: false
+    property bool _layoutInitialized: false
+    property string _pendingLayoutCode: ""
+
+    signal layoutSwitched()
 
     function _enabled() {
         return Config.options?.bar?.mangowmStatus?.enable ?? true;
     }
     function _isMango() {
         return WM.compositor === "mango" || WM.compositor === "unknown";
+    }
+
+    function _applyLayoutCode(code, fromUser) {
+        if (!code || !layoutMeta[code]) return;
+        if (!root._layoutInitialized) {
+            root._layoutInitialized = true;
+            if (code !== root.layoutCode) root.layoutCode = code;
+            root._pendingLayoutCode = "";
+            return;
+        }
+        if (code === root.layoutCode) {
+            if (root._pendingLayoutCode !== "" && code === root._pendingLayoutCode)
+                root._pendingLayoutCode = "";
+            return;
+        }
+        if (root._pendingLayoutCode !== "") {
+            if (code === root._pendingLayoutCode) {
+                root.layoutCode = code;
+                if (!fromUser) {
+                    root._pendingLayoutCode = "";
+                    return; // already emitted optimistically
+                }
+                // fromUser: keep pending until confirmation, but emit now
+                root.layoutSwitched();
+                return;
+            }
+            // Stale/intermediate update while a user-requested layout is pending.
+            root.layoutCode = code;
+            return;
+        }
+        root.layoutCode = code;
+        root.layoutSwitched();
     }
 
     function _deriveLayout() {
@@ -62,9 +98,7 @@ Singleton {
             const ws = HyprlandData.activeWorkspace;
             code = ws?.layout ?? "";
         }
-        if (code && layoutMeta[code] && code !== root.layoutCode) {
-            root.layoutCode = code;
-        }
+        root._applyLayoutCode(code);
     }
 
     function _applyKeymode(mode, notify) {
@@ -80,20 +114,27 @@ Singleton {
 
     function refresh() {
         if (!_isMango()) return;
+        HyprlandData.updateMonitors();
         root._deriveLayout();
         getKeymode.running = false;
         getKeymode.running = true;
     }
 
     function setLayoutByCode(code) {
+        if (!_isMango()) return;
         const meta = layoutMeta[code];
         if (!meta) return;
         HyprlandData.dispatchMango("setlayout", meta.name);
         // Optimistic; HyprlandData streams will confirm.
-        root.layoutCode = code;
+        if (code !== root.layoutCode && root._layoutInitialized) {
+            root._pendingLayoutCode = code;
+            pendingLayoutClear.restart();
+        }
+        root._applyLayoutCode(code, true);
     }
 
     function cycle(steps) {
+        if (!_isMango()) return;
         const n = coreOrder.length;
         let idx = coreOrder.indexOf(root.layoutCode);
         if (idx < 0) idx = 0;
@@ -106,6 +147,7 @@ Singleton {
         function onMonitorsChanged() { root._deriveLayout(); }
         function onWorkspacesChanged() { root._deriveLayout(); }
         function onFocusedWorkspaceChanged(id) { root._deriveLayout(); }
+        function onFocusedMonitorChanged() { root._deriveLayout(); }
     }
 
     Process {
@@ -139,7 +181,20 @@ Singleton {
         interval: 5000
         running: true
         repeat: true
-        onTriggered: { if (root._isMango()) getKeymode.running = true; }
+        onTriggered: {
+            if (root._isMango()) {
+                HyprlandData.updateMonitors();
+                getKeymode.running = true;
+            }
+        }
+    }
+
+    // Clears a pending user-requested layout if confirmation never arrives
+    // (e.g. overridden by an external change during the pending window).
+    Timer {
+        id: pendingLayoutClear
+        interval: 2000
+        onTriggered: root._pendingLayoutCode = ""
     }
 
     IpcHandler {

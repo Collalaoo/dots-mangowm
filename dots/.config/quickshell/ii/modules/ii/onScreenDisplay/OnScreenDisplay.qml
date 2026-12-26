@@ -28,6 +28,10 @@ Scope {
             id: "gamma",
             sourceUrl: "indicators/GammaIndicator.qml"
         },
+        {
+            id: "layout",
+            sourceUrl: "indicators/LayoutIndicator.qml"
+        },
     ]
 
     function triggerOsd() {
@@ -60,6 +64,15 @@ Scope {
         function onGammaChangeAttempt() {
             root.protectionMessage = "";
             root.currentIndicator = "gamma";
+            root.triggerOsd();
+        }
+    }
+
+    Connections {
+        target: MangowmStatus
+        function onLayoutSwitched() {
+            root.protectionMessage = "";
+            root.currentIndicator = "layout";
             root.triggerOsd();
         }
     }
