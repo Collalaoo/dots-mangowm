@@ -250,15 +250,15 @@ install_deps() {
       sudo pacman -S --needed --noconfirm \
         foot kitty fuzzel swaylock swayidle wl-clipboard cliphist mpvpaper \
         playerctl brightnessctl grim slurp hyprpicker matugen \
-        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils \
+        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
         ddcutil ydotool dbus \
-        python python-pip gobject-introspection wlsunset jq
+        python python-pip gobject-introspection wlsunset jq starship eza
       ;;
     fedora)
       sudo dnf install -y \
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 git \
-        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils \
+        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
         || info "Some core deps unavailable — install manually (names may differ)"
       for p in cliphist hyprpicker matugen ddcutil ydotool; do sudo dnf install -y "$p" >/dev/null 2>&1 || true; done
       ;;
@@ -269,7 +269,7 @@ install_deps() {
         brightnessctl grim slurp jq wlsunset python3 python3-pip git \
         wireplumber easyeffects gnome-keyring psmisc xdg-utils \
         || info "Some core deps unavailable on this release — install manually"
-      for p in cliphist hyprpicker libnotify-bin ddcutil ydotool; do sudo apt-get install -y "$p" >/dev/null 2>&1 || true; done
+      for p in cliphist hyprpicker libnotify-bin ddcutil ydotool starship eza; do sudo apt-get install -y "$p" >/dev/null 2>&1 || true; done
       ;;
     opensuse)
       sudo zypper install -y --no-recommends \
@@ -283,7 +283,7 @@ install_deps() {
       sudo xbps-install -y \
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 git \
-        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils \
+        wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
         || info "Some core deps unavailable — install manually"
       for p in cliphist hyprpicker matugen ddcutil ydotool; do sudo xbps-install -y "$p" >/dev/null 2>&1 || true; done
       ;;
@@ -293,12 +293,12 @@ install_deps() {
         gui-apps/swayidle gui-apps/grim gui-apps/slurp gui-apps/hyprpicker \
         gui-apps/wl-clipboard media-sound/playerctl sys-power/brightnessctl \
         app-misc/jq gui-apps/wlsunset dev-lang/python dev-vcs/git \
-        media-sound/wireplumber media-sound/easyeffects gnome-base/gnome-keyring \
+        media-sound/wireplumber media-sound/easyeffects gnome-base/gnome-keyring app-shells/starship app-misc/eza \
         sys-process/psmisc x11-libs/libnotify \
         || info "Some core deps unavailable — install manually (Gentoo names vary; cliphist/matugen live in GURU)"
       ;;
     nixos)
-      info "NixOS: add the runtime tools to environment.systemPackages (foot kitty fuzzel swaylock swayidle wl-clipboard cliphist playerctl brightnessctl grim slurp hyprpicker jq wlsunset matugen wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils)."
+      info "NixOS: add the runtime tools to environment.systemPackages (foot kitty fuzzel swaylock swayidle wl-clipboard cliphist playerctl brightnessctl grim slurp hyprpicker jq wlsunset matugen wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza)."
       return 0
       ;;
     *)

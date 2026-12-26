@@ -170,6 +170,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | Bind | Action | Command/dispatcher |
 |---|---|---|
 | `Super + Alt + R` | Reload config | `reload_config` |
+| `Super + Ctrl + F` | Toggle panel family (ii / waffle) | `spawn,qs -c ii ipc call panelFamily cycle` |
 | `Super + Shift + Escape` | Quit MangoWM | `quit` |
 
 ## Session
@@ -183,8 +184,8 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot "kitty -…` |
-| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot "kitty -…` |
+| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
+| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
 | `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nauti…` |
 | `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome…` |
 | `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium c…` |

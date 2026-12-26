@@ -47,8 +47,12 @@ AppButton {
             root.hoverPreviewRequested()
         } else if (root.appEntry.toplevels.length === 1) {
             root.appEntry.toplevels[0].activate()
-        } else {
+        } else if (root.desktopEntry) {
             root.desktopEntry.execute()
+        } else {
+            // heuristicLookup can miss (e.g. zen-browser): launch by appId,
+            // then fall back to common browser binaries.
+            Quickshell.execDetached(["bash", "-c", `~/.config/quickshell/ii/scripts/mango/launch_first_available.sh "${root.appEntry.appId}" google-chrome-stable zen-browser firefox brave chromium`]);
         }
     }
 
