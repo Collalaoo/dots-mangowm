@@ -21,7 +21,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
 | `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
 | `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
-| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\| qu…` |
+| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\…` |
 
 ## Utilities
 
@@ -34,7 +34,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + Shift + C` | Pick color | `spawn,hyprpicker -a` |
 | `Super + Shift + R` | Record region | `spawn,qs -c ii ipc call region record` |
 | `Print` | Screenshot to clipboard | `spawn_shell,grim - \| wl-copy` |
-| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(dat…` |
+| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(d…` |
 
 ## Brightness
 
@@ -165,7 +165,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | Bind | Action | Command/dispatcher |
 |---|---|---|
 | `Super + Alt + R` | Reload config | `reload_config` |
-| `Super + Ctrl + F` | Toggle panel family (ii / waffle) | `spawn,qs -c ii ipc call panelFamily cycle` |
+| `Super + Ctrl + F` | Switch panel layout (ii/waffle) | `spawn,qs -c ii ipc call panelFamily cycle` |
 | `Super + Shift + Escape` | Quit MangoWM | `quit` |
 
 ## Session
@@ -179,14 +179,14 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alac…` |
-| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alac…` |
-| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nautilu…` |
-| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome-s…` |
-| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium cur…` |
-| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-text…` |
-| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsettings …` |
-| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-qt …` |
+| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
+| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
+| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nauti…` |
+| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome…` |
+| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium c…` |
+| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-te…` |
+| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsetting…` |
+| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-q…` |
 
 ## Mouse / axis / gestures
 
