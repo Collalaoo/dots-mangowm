@@ -21,7 +21,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
 | `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
 | `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
-| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\…` |
+| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\| qu…` |
 
 ## Utilities
 
@@ -34,7 +34,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + Shift + C` | Pick color | `spawn,hyprpicker -a` |
 | `Super + Shift + R` | Record region | `spawn,qs -c ii ipc call region record` |
 | `Print` | Screenshot to clipboard | `spawn_shell,grim - \| wl-copy` |
-| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(d…` |
+| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(dat…` |
 
 ## Brightness
 
@@ -61,23 +61,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `XF86AudioNext` | Next track | `spawn,playerctl next` |
 | `XF86AudioPrev` | Previous track | `spawn,playerctl previous` |
 | `XF86AudioPlay` | Play/pause | `spawn,playerctl play-pause` |
-
-## Uncategorized
-
-| Bind | Action | Command/dispatcher |
-|---|---|---|
-| `XF86AudioPause` | spawn,playerctl play-pause | `spawn,playerctl play-pause` |
-| `Super + Alt + 2` | tagsilent,2 | `tagsilent,2` |
-| `Super + Alt + 3` | tagsilent,3 | `tagsilent,3` |
-| `Super + Alt + 4` | tagsilent,4 | `tagsilent,4` |
-| `Super + Alt + 5` | tagsilent,5 | `tagsilent,5` |
-| `Super + Alt + 6` | tagsilent,6 | `tagsilent,6` |
-| `Super + Alt + 7` | tagsilent,7 | `tagsilent,7` |
-| `Super + Alt + 8` | tagsilent,8 | `tagsilent,8` |
-| `Super + Alt + 9` | tagsilent,9 | `tagsilent,9` |
-| `Alt + Shift + X` | incgaps,1 | `incgaps,1` |
-| `Alt + Shift + Z` | incgaps,-1 | `incgaps,-1` |
-| `Alt + Shift + R` | togglegaps | `togglegaps` |
+| `XF86AudioPause` | Play/pause | `spawn,playerctl play-pause` |
 
 ## Window
 
@@ -118,6 +102,14 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + Shift + 8` | Move to tag 8 | `tag,8,0` |
 | `Super + Shift + 9` | Move to tag 9 | `tag,9,0` |
 | `Super + Alt + 1` | Send silently to tag 1 | `tagsilent,1` |
+| `Super + Alt + 2` | Send silently to tag 2 | `tagsilent,2` |
+| `Super + Alt + 3` | Send silently to tag 3 | `tagsilent,3` |
+| `Super + Alt + 4` | Send silently to tag 4 | `tagsilent,4` |
+| `Super + Alt + 5` | Send silently to tag 5 | `tagsilent,5` |
+| `Super + Alt + 6` | Send silently to tag 6 | `tagsilent,6` |
+| `Super + Alt + 7` | Send silently to tag 7 | `tagsilent,7` |
+| `Super + Alt + 8` | Send silently to tag 8 | `tagsilent,8` |
+| `Super + Alt + 9` | Send silently to tag 9 | `tagsilent,9` |
 | `Super + Shift + Page_Up` | Move to previous tag | `tagtoleft,0` |
 | `Super + Shift + Page_Down` | Move to next tag | `tagtoright,0` |
 | `Alt + Tab` | Cycle windows | `overcircle,next` |
@@ -164,6 +156,9 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + Alt + Up` | Increase | `incgaps,1` |
 | `Super + Alt + Down` | Decrease | `incgaps,-1` |
 | `Super + Alt + G` | Toggle | `togglegaps` |
+| `Alt + Shift + X` | Increase | `incgaps,1` |
+| `Alt + Shift + Z` | Decrease | `incgaps,-1` |
+| `Alt + Shift + R` | Toggle | `togglegaps` |
 
 ## WM
 
@@ -184,14 +179,14 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
-| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
-| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nauti…` |
-| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome…` |
-| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium c…` |
-| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-te…` |
-| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsetting…` |
-| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-q…` |
+| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alac…` |
+| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alac…` |
+| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nautilu…` |
+| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome-s…` |
+| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium cur…` |
+| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-text…` |
+| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsettings …` |
+| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-qt …` |
 
 ## Mouse / axis / gestures
 

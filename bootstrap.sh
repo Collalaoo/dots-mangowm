@@ -252,7 +252,7 @@ install_deps() {
         playerctl brightnessctl grim slurp hyprpicker matugen \
         wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
         ddcutil ydotool dbus \
-        python python-pip gobject-introspection wlsunset jq starship eza
+        python python-pip gobject-introspection wlsunset jq
       ;;
     fedora)
       sudo dnf install -y \

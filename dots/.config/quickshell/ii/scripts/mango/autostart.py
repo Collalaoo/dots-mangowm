@@ -23,7 +23,11 @@ def active_workspace():
         for mon in data.get("monitors", []):
             if mon.get("active"):
                 tags = mon.get("active_tags") or []
-                return int(tags[0]) if tags else None
+                if not tags:
+                    return None
+                tag = int(tags[0])
+                # TAG0/0 means "all tags" view; plain 0 would select TAG0 special workspace.
+                return "00" if tag == 0 else tag
     except Exception:
         return None
     return None
@@ -49,7 +53,8 @@ for app in autostart.get("apps", []):
     delay = float(app.get("delay", 0) or 0)
     if not command:
         continue
-    dispatch("view", f"{workspace},0")
+    if original is not None:
+        dispatch("view", f"{workspace},0")
     dispatch("spawn", os.path.expanduser(command))
     time.sleep(max(delay, 0.4))
 

@@ -118,8 +118,19 @@ Singleton {
         }
         if (Object.keys(mangoSets).length > 0) {
             let args = ["python3", root.configuratorScriptPath, "--file", root.overridesPath];
-            for (const k in mangoSets) args.push("--set", k, mangoSets[k]);
-            Quickshell.execDetached(args);
+            let anyComma = false;
+            for (const k in mangoSets) {
+                args.push("--set", k, mangoSets[k]);
+                if (String(mangoSets[k]).indexOf(",") >= 0) anyComma = true;
+            }
+            if (anyComma) {
+                // Comma-valued options can't be live-applied via mmsg (dispatch is comma-tokenized);
+                // persist then reload. Chain to avoid racing the write.
+                const shellCmd = args.map(a => "'" + String(a).replace(/'/g, "'\\''") + "'").join(" ") + " && mmsg dispatch reload_config";
+                Quickshell.execDetached(["bash", "-c", shellCmd]);
+            } else {
+                Quickshell.execDetached(args);
+            }
         }
         root.reloaded();
     }
@@ -134,9 +145,9 @@ Singleton {
         if (rm.length > 0) {
             let args = ["python3", root.configuratorScriptPath, "--file", root.overridesPath];
             for (const k of rm) args.push("--reset", k);
-            // reload restores defaults from General.conf for removed keys
-            Quickshell.execDetached(args);
-            Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
+            // reload restores defaults from General.conf for removed keys; chain to avoid racing the write.
+            const shellCmd = args.map(a => "'" + String(a).replace(/'/g, "'\\''") + "'").join(" ") + " && mmsg dispatch reload_config";
+            Quickshell.execDetached(["bash", "-c", shellCmd]);
         }
         root.reloaded();
     }
@@ -154,9 +165,11 @@ Singleton {
     }
 
     function setAnimPreset(preset) {
-        Quickshell.execDetached(["python3", root.configuratorScriptPath,
-            "--anim-preset", String(preset), "--anim-file", root.animOverridesPath]);
-        Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
+        const args = ["python3", root.configuratorScriptPath,
+            "--anim-preset", String(preset), "--anim-file", root.animOverridesPath];
+        // Chain to avoid racing the write.
+        const shellCmd = args.map(a => "'" + String(a).replace(/'/g, "'\\''") + "'").join(" ") + " && mmsg dispatch reload_config";
+        Quickshell.execDetached(["bash", "-c", shellCmd]);
     }
 
     function borderColorEntries() {
