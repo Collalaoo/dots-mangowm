@@ -18,6 +18,8 @@ cargo build --release
 ./target/release/mango-settings diff       # values != defaults
 ```
 
+GUI: see `../mango-settings-gui/README.md` (Vite+React frontend + small Rust bridge, reuses this core).
+
 Default file: `~/.config/mango/config.conf`
 (`$XDG_CONFIG_HOME/mango/config.conf`). Use `--file PATH` to edit
 another file — with split configs (e.g. this repo's
