@@ -1,7 +1,7 @@
 # Keybinds (mango)
 
-Generated from `dots/.config/mango/Keybinds.conf` with the same parser the shell cheatsheet uses (`services/HyprlandKeybinds.qml`).
-Regenerate after editing binds. Live/config source of truth remains `Keybinds.conf` itself.
+Generated from `dots/.config/mango/Keybinds.conf` with the same parser shape as the shell cheatsheet (`services/HyprlandKeybinds.qml`).
+Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of truth remains `Keybinds.conf` itself.
 
 ## Shell
 
@@ -21,7 +21,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
 | `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
 | `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
-| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\…` |
+| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\| quickshell -c ii; } &` |
 
 ## Utilities
 
@@ -34,7 +34,7 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 | `Super + Shift + C` | Pick color | `spawn,hyprpicker -a` |
 | `Super + Shift + R` | Record region | `spawn,qs -c ii ipc call region record` |
 | `Print` | Screenshot to clipboard | `spawn_shell,grim - \| wl-copy` |
-| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(d…` |
+| `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d%H%M%S).png` |
 
 ## Brightness
 
@@ -179,14 +179,14 @@ Regenerate after editing binds. Live/config source of truth remains `Keybinds.co
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
-| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty al…` |
-| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nauti…` |
-| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome…` |
-| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium c…` |
-| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-te…` |
-| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsetting…` |
-| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-q…` |
+| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alacritty wezterm konsole kgx uxterm xterm` |
+| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alacritty wezterm konsole` |
+| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nautilus nemo thunar` |
+| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome-stable zen-browser firefox brave chromium` |
+| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium cursor zed kate` |
+| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-text-editor` |
+| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsettings gnome-control-center` |
+| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-qt pavucontrol` |
 
 ## Mouse / axis / gestures
 
@@ -203,3 +203,4 @@ gesturebind=none,down,3,focusdir,down
 gesturebind=none,up,4,enterworkspaceoverview
 gesturebind=none,down,4,leaveworkspaceoverview
 ```
+
