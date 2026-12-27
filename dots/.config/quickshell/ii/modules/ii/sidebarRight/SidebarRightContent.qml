@@ -401,11 +401,21 @@ Item {
                             toggled: false
                             buttonIcon: "restart_alt"
                             onClicked: {
-                                Quickshell.execDetached(WM.compositor === "mango" ? ["mmsg", "dispatch", "reload_config"] : ["hyprctl", "reload"])
+                                if (WM.compositor === "niri") {
+                                    Quickshell.execDetached(["niri", "msg", "action", "reload-config"]);
+                                } else if (WM.compositor === "mango") {
+                                    Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
+                                } else {
+                                    Quickshell.execDetached(["hyprctl", "reload"]);
+                                }
                                 Quickshell.reload(true);
                             }
                             StyledToolTip {
-                                text: Translation.tr("Reload Hyprland & Quickshell")
+                                text: WM.compositor === "niri"
+                                    ? Translation.tr("Reload Niri & Quickshell")
+                                    : WM.compositor === "mango"
+                                        ? Translation.tr("Reload MangoWC & Quickshell")
+                                        : Translation.tr("Reload Hyprland & Quickshell")
                             }
                         }
                         QuickToggleButton {
@@ -730,7 +740,9 @@ Item {
                 StyledToolTip {
                     text: WM.compositor === "niri"
                         ? Translation.tr("Reload Niri & Quickshell")
-                        : Translation.tr("Reload Hyprland & Quickshell")
+                        : WM.compositor === "mango"
+                            ? Translation.tr("Reload MangoWC & Quickshell")
+                            : Translation.tr("Reload Hyprland & Quickshell")
                 }
             }
             QuickToggleButton {

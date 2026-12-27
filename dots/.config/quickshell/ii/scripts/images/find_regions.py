@@ -91,7 +91,7 @@ def main():
     parser.add_argument('--min-size', type=int, default=50, help='Segmentation parameter min_size (default: 20)')
     parser.add_argument('--sigma', type=float, default=0.6, help='Segmentation parameter sigma (default: 0.8)')
     parser.add_argument('--resize-factor', type=float, default=0.1, help='Resize factor for input image before processing (default: 1.0, e.g. 0.5 for half size)')
-    parser.add_argument('--hyprctl', '--mango', dest='hyprctl', action='store_true', help='Output {"at": [x, y], "size": [w, h]} regions (window-shaped)')
+    parser.add_argument('--window-shape', '--hyprctl', '--mango', dest='window_shape', action='store_true', help='Output {"at": [x, y], "size": [w, h]} window-shaped regions')
     args = parser.parse_args()
 
     regions, image = find_regions(
@@ -109,7 +109,7 @@ def main():
     if args.single and regions:
         largest = max(regions, key=lambda r: r['width'] * r['height'])
         regions = [largest]
-    if args.hyprctl:
+    if args.window_shape:
         regions = [{"at": [r['x'], r['y']], "size": [r['width'], r['height']]} for r in regions]
     print(json.dumps(regions))
     if args.debug_output:
