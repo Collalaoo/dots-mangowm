@@ -21,7 +21,7 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
 | `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
 | `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
-| `Ctrl + Super + R` | Restart widgets | `spawn_shell,killall quickshell qs 2>/dev/null; { command -v qs >/dev/null && qs -c ii \|\| quickshell -c ii; } &` |
+| `Ctrl + Super + R` | Restart widgets | `spawn_shell,pkill -f 'qs -c ii' 2>/dev/null; for i in $(seq 20); do pgrep -f 'qs -c ii' >/dev/null \|\| break; sleep 0.1; done; { command -v qs >/dev/null && qs -c ii \|\| quickshell -c ii; } &` |
 
 ## Utilities
 
@@ -92,6 +92,7 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + Alt + F` | Fake fullscreen | `togglefakefullscreen` |
 | `Super + S` | Toggle scratchpad | `toggle_scratchpad` |
 | `Super + Alt + S` | Special workspace | `tag_special_tag` |
+| `Super + Alt + T` | Toggle special workspace | `toggle_special_tag` |
 | `Super + Shift + 1` | Move to tag 1 | `tag,1,0` |
 | `Super + Shift + 2` | Move to tag 2 | `tag,2,0` |
 | `Super + Shift + 3` | Move to tag 3 | `tag,3,0` |
@@ -190,17 +191,17 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 
 ## Mouse / axis / gestures
 
-```
-mousebind=SUPER,btn_left,moveresize,curmove #"Window: Move (mouse)"
-mousebind=SUPER,btn_right,moveresize,curresize #"Window: Resize (mouse)"
-mousebind=NONE,btn_middle,togglemaximizescreen,0
-axisbind=SUPER,UP,viewtoleft_have_client
-axisbind=SUPER,DOWN,viewtoright_have_client
-gesturebind=none,left,3,focusdir,left
-gesturebind=none,right,3,focusdir,right
-gesturebind=none,up,3,focusdir,up
-gesturebind=none,down,3,focusdir,down
-gesturebind=none,up,4,enterworkspaceoverview
-gesturebind=none,down,4,leaveworkspaceoverview
-```
+| Bind | Action | Command/dispatcher |
+|---|---|---|
+| `Super + btn_left` | Move (mouse) | `moveresize,curmove` |
+| `Super + btn_right` | Resize (mouse) | `moveresize,curresize` |
+| `btn_middle` | togglemaximizescreen,0 | `togglemaximizescreen,0` |
+| `Super + UP` | viewtoleft_have_client | `viewtoleft_have_client` |
+| `Super + DOWN` | viewtoright_have_client | `viewtoright_have_client` |
+| `left` | 3,focusdir,left | `3,focusdir,left` |
+| `right` | 3,focusdir,right | `3,focusdir,right` |
+| `up` | 3,focusdir,up | `3,focusdir,up` |
+| `down` | 3,focusdir,down | `3,focusdir,down` |
+| `up` | 4,enterworkspaceoverview | `4,enterworkspaceoverview` |
+| `down` | 4,leaveworkspaceoverview | `4,leaveworkspaceoverview` |
 

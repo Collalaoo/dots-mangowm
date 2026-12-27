@@ -66,47 +66,22 @@ QtObject {
     readonly property var hyprControls: ({
         "hyprland:opt:dwindle:preserve_split": hyprToggle("dwindle:preserve_split"),
         "hyprland:opt:dwindle:smart_split": hyprToggle("dwindle:smart_split"),
-        "hyprland:opt:dwindle:force_split": hyprSelect("dwindle:force_split", 0, [{ displayName: Translation.tr("Auto"), icon: "auto_mode", value: 0 }, { displayName: Translation.tr("Left / top"), icon: "align_horizontal_left", value: 1 }, { displayName: Translation.tr("Right / bottom"), icon: "align_horizontal_right", value: 2 }]),
-        "hyprland:opt:dwindle:default_split_ratio": hyprSpin("dwindle:default_split_ratio", 2, 18, 1, 10, 0),
         "hyprland:opt:master:new_status": hyprSelect("master:new_status", "slave", [{ displayName: Translation.tr("Master"), icon: "star", value: "master" }, { displayName: Translation.tr("Slave"), icon: "view_agenda", value: "slave" }, { displayName: Translation.tr("Inherit"), icon: "content_copy", value: "inherit" }]),
-        "hyprland:opt:master:orientation": hyprSelect("master:orientation", "left", [{ displayName: Translation.tr("Left"), icon: "align_horizontal_left", value: "left" }, { displayName: Translation.tr("Right"), icon: "align_horizontal_right", value: "right" }, { displayName: Translation.tr("Top"), icon: "align_vertical_top", value: "top" }, { displayName: Translation.tr("Bottom"), icon: "align_vertical_bottom", value: "bottom" }, { displayName: Translation.tr("Center"), icon: "align_horizontal_center", value: "center" }]),
         "hyprland:opt:master:mfact": hyprSpin("master:mfact", 10, 90, 5, 100, 0),
         "hyprland:opt:input:kb_variant": hyprText("input:kb_variant"),
         "hyprland:opt:input:kb_options": hyprText("input:kb_options"),
-        "hyprland:opt:input:sensitivity": hyprSpin("input:sensitivity", -10, 10, 1, 10, 0),
-        "hyprland:opt:input:accel_profile": hyprSelect("input:accel_profile", "", [{ displayName: Translation.tr("Default"), icon: "settings_backup_restore", value: "" }, { displayName: Translation.tr("Flat"), icon: "horizontal_rule", value: "flat" }, { displayName: Translation.tr("Adaptive"), icon: "show_chart", value: "adaptive" }]),
-        "hyprland:opt:input:force_no_accel": hyprToggle("input:force_no_accel"),
         "hyprland:opt:input:left_handed": hyprToggle("input:left_handed"),
-        "hyprland:opt:misc:middle_click_paste": hyprToggle("misc:middle_click_paste"),
         "hyprland:opt:input:touchpad:tap-to-click": hyprToggle("input:touchpad:tap-to-click"),
         "hyprland:opt:input:touchpad:tap-and-drag": hyprToggle("input:touchpad:tap-and-drag"),
         "hyprland:opt:input:touchpad:middle_button_emulation": hyprToggle("input:touchpad:middle_button_emulation"),
         "hyprland:opt:decoration:shadow:enabled": hyprToggle("decoration:shadow:enabled"),
         "hyprland:opt:decoration:shadow:range": hyprSpin("decoration:shadow:range", 0, 50, 1, 1, 0),
         "hyprland:opt:decoration:dim_inactive": hyprToggle("decoration:dim_inactive"),
-        "hyprland:opt:decoration:dim_strength": hyprSpin("decoration:dim_strength", 0, 100, 5, 100, 0),
         "hyprland:opt:decoration:blur:noise": hyprSpin("decoration:blur:noise", 0, 50, 1, 100, 0),
         "hyprland:opt:decoration:blur:vibrancy": hyprSpin("decoration:blur:vibrancy", 0, 100, 5, 100, 0),
-        "hyprland:opt:misc:vrr": hyprSelect("misc:vrr", 0, [{ displayName: Translation.tr("Off"), icon: "block", value: 0 }, { displayName: Translation.tr("On"), icon: "check_circle", value: 1 }, { displayName: Translation.tr("Fullscreen only"), icon: "fullscreen", value: 2 }]),
-        "hyprland:opt:misc:enable_swallow": hyprToggle("misc:enable_swallow"),
-        "hyprland:opt:misc:animate_manual_resizes": hyprToggle("misc:animate_manual_resizes"),
-        "hyprland:opt:misc:close_special_on_empty": hyprToggle("misc:close_special_on_empty"),
-        "hyprland:opt:misc:disable_hyprland_logo": hyprToggle("misc:disable_hyprland_logo"),
-        "hyprland:opt:misc:disable_splash_rendering": hyprToggle("misc:disable_splash_rendering"),
-        "hyprland:opt:misc:mouse_move_enables_dpms": hyprToggle("misc:mouse_move_enables_dpms"),
-        "hyprland:opt:misc:key_press_enables_dpms": hyprToggle("misc:key_press_enables_dpms"),
-        "hyprland:opt:xwayland:force_zero_scaling": hyprToggle("xwayland:force_zero_scaling"),
-        "hyprland:opt:group:auto_group": hyprToggle("group:auto_group"),
-        "hyprland:opt:binds:workspace_back_and_forth": hyprToggle("binds:workspace_back_and_forth"),
-        "hyprland:opt:binds:allow_workspace_cycles": hyprToggle("binds:allow_workspace_cycles"),
-        "hyprland:opt:render:direct_scanout": hyprSelect("render:direct_scanout", 0, [{ displayName: Translation.tr("Off"), icon: "block", value: 0 }, { displayName: Translation.tr("On"), icon: "check_circle", value: 1 }, { displayName: Translation.tr("Auto"), icon: "auto_mode", value: 2 }]),
-        "hyprland:opt:general:resize_on_border": hyprToggle("general:resize_on_border"),
-        "hyprland:opt:general:extend_border_grab_area": hyprSpin("general:extend_border_grab_area", 0, 60, 1, 1, 0),
         "hyprland:opt:general:allow_tearing": hyprToggle("general:allow_tearing"),
-        "hyprland:opt:cursor:no_hardware_cursors": hyprSelect("cursor:no_hardware_cursors", 2, [{ displayName: Translation.tr("Auto"), icon: "auto_mode", value: 2 }, { displayName: Translation.tr("On"), icon: "check_circle", value: 0 }, { displayName: Translation.tr("Off"), icon: "block", value: 1 }]),
         "hyprland:opt:cursor:inactive_timeout": hyprSpin("cursor:inactive_timeout", 0, 60, 1, 1, 0),
         "hyprland:opt:cursor:hide_on_key_press": hyprToggle("cursor:hide_on_key_press"),
-        "hyprland:opt:cursor:warp_on_change_workspace": hyprSelect("cursor:warp_on_change_workspace", 0, [{ displayName: Translation.tr("Off"), icon: "block", value: 0 }, { displayName: Translation.tr("On"), icon: "check_circle", value: 1 }, { displayName: Translation.tr("Force"), icon: "bolt", value: 2 }]),
     })
 
     readonly property var custom: ({
@@ -685,14 +660,11 @@ QtObject {
             page: Translation.tr("Hyprland"), title: Translation.tr("Dwindle"), icon: "browse", when: "layoutdwindle", cards: [
                 { type: "toggle", key: "hyprland:opt:dwindle:preserve_split", title: Translation.tr("Preserve split direction"), icon: "call_split" },
                 { type: "toggle", key: "hyprland:opt:dwindle:smart_split", title: Translation.tr("Smart split (follow cursor)"), icon: "smart_toy" },
-                { type: "select", key: "hyprland:opt:dwindle:force_split", title: Translation.tr("Force split side"), icon: "splitscreen" },
-                { type: "spin", key: "hyprland:opt:dwindle:default_split_ratio", title: Translation.tr("Default split ratio"), icon: "percent" }
             ]
         },
         {
             page: Translation.tr("Hyprland"), title: Translation.tr("Master"), icon: "auto_awesome_mosaic", when: "layoutmaster", cards: [
                 { type: "select", key: "hyprland:opt:master:new_status", title: Translation.tr("New windows become"), icon: "add_box" },
-                { type: "select", key: "hyprland:opt:master:orientation", title: Translation.tr("Master position"), icon: "screen_rotation" },
                 { type: "spin", key: "hyprland:opt:master:mfact", title: Translation.tr("Master size"), icon: "aspect_ratio" }
             ]
         },
@@ -708,11 +680,7 @@ QtObject {
         {
             page: Translation.tr("Hyprland"), title: Translation.tr("Mouse"), icon: "mouse", when: "hyprland", cards: [
                 { type: "select", key: "hyprland:Follow mouse", title: Translation.tr("Follow mouse"), icon: "ads_click" },
-                { type: "spin", key: "hyprland:opt:input:sensitivity", title: Translation.tr("Pointer sensitivity"), icon: "speed" },
-                { type: "select", key: "hyprland:opt:input:accel_profile", title: Translation.tr("Acceleration profile"), icon: "trending_up" },
-                { type: "toggle", key: "hyprland:opt:input:force_no_accel", title: Translation.tr("Disable acceleration"), icon: "mouse" },
                 { type: "toggle", key: "hyprland:opt:input:left_handed", title: Translation.tr("Left-handed buttons"), icon: "front_hand" },
-                { type: "toggle", key: "hyprland:opt:misc:middle_click_paste", title: Translation.tr("Middle click paste"), icon: "content_paste" }
             ]
         },
         {
@@ -755,7 +723,6 @@ QtObject {
                 { type: "toggle", key: "hyprland:opt:decoration:shadow:enabled", title: Translation.tr("Window shadows"), icon: "shadow" },
                 { type: "spin", key: "hyprland:opt:decoration:shadow:range", title: Translation.tr("Shadow range"), icon: "blur_on" },
                 { type: "toggle", key: "hyprland:opt:decoration:dim_inactive", title: Translation.tr("Dim inactive windows"), icon: "brightness_low" },
-                { type: "spin", key: "hyprland:opt:decoration:dim_strength", title: Translation.tr("Dim strength"), icon: "contrast" },
                 { type: "toggle", key: "hyprland:Blur", title: Translation.tr("Window blur"), icon: "blur_on" },
                 { type: "spin", key: "hyprland:Blur Size", title: Translation.tr("Blur size"), icon: "blur_linear" },
                 { type: "spin", key: "hyprland:Blur Passes", title: Translation.tr("Blur passes"), icon: "layers" },
@@ -766,34 +733,17 @@ QtObject {
         {
             page: Translation.tr("Hyprland"), title: Translation.tr("Misc"), icon: "tune", when: "hyprland", cards: [
                 { type: "toggle", key: "hyprland:Focus on activate", title: Translation.tr("Focus on activate"), icon: "center_focus_strong" },
-                { type: "select", key: "hyprland:opt:misc:vrr", title: Translation.tr("Variable refresh rate"), icon: "slow_motion_video" },
-                { type: "toggle", key: "hyprland:opt:misc:enable_swallow", title: Translation.tr("Window swallowing"), icon: "call_merge" },
-                { type: "toggle", key: "hyprland:opt:misc:animate_manual_resizes", title: Translation.tr("Animate manual resizes"), icon: "animation" },
-                { type: "toggle", key: "hyprland:opt:misc:close_special_on_empty", title: Translation.tr("Close empty special workspace"), icon: "close_fullscreen" },
-                { type: "toggle", key: "hyprland:opt:misc:disable_hyprland_logo", title: Translation.tr("Hide Hyprland logo"), icon: "hide_image" },
-                { type: "toggle", key: "hyprland:opt:misc:disable_splash_rendering", title: Translation.tr("Hide splash text"), icon: "subtitles_off" },
-                { type: "toggle", key: "hyprland:opt:misc:mouse_move_enables_dpms", title: Translation.tr("Mouse wakes the screen"), icon: "mouse" },
-                { type: "toggle", key: "hyprland:opt:misc:key_press_enables_dpms", title: Translation.tr("Keys wake the screen"), icon: "keyboard" },
-                { type: "toggle", key: "hyprland:opt:xwayland:force_zero_scaling", title: Translation.tr("XWayland sharp apps"), icon: "zoom_out_map" },
-                { type: "toggle", key: "hyprland:opt:group:auto_group", title: Translation.tr("Auto-group dragged windows"), icon: "tab_group" },
-                { type: "toggle", key: "hyprland:opt:binds:workspace_back_and_forth", title: Translation.tr("Workspace back and forth"), icon: "swap_horiz" },
-                { type: "toggle", key: "hyprland:opt:binds:allow_workspace_cycles", title: Translation.tr("Allow workspace cycles"), icon: "cached" },
-                { type: "select", key: "hyprland:opt:render:direct_scanout", title: Translation.tr("Direct scanout"), icon: "speed" }
             ]
         },
         {
             page: Translation.tr("Hyprland"), title: Translation.tr("Windows"), icon: "select_window", when: "hyprland", cards: [
-                { type: "toggle", key: "hyprland:opt:general:resize_on_border", title: Translation.tr("Resize on borders"), icon: "open_in_full" },
-                { type: "spin", key: "hyprland:opt:general:extend_border_grab_area", title: Translation.tr("Border grab area (px)"), icon: "border_outer" },
                 { type: "toggle", key: "hyprland:opt:general:allow_tearing", title: Translation.tr("Allow tearing"), icon: "sports_esports" }
             ]
         },
         {
             page: Translation.tr("Hyprland"), title: Translation.tr("Cursor"), icon: "mouse", when: "hyprland", cards: [
-                { type: "select", key: "hyprland:opt:cursor:no_hardware_cursors", title: Translation.tr("Hardware cursor"), icon: "mouse" },
                 { type: "spin", key: "hyprland:opt:cursor:inactive_timeout", title: Translation.tr("Hide cursor after (s)"), icon: "hourglass_empty" },
                 { type: "toggle", key: "hyprland:opt:cursor:hide_on_key_press", title: Translation.tr("Hide cursor while typing"), icon: "keyboard_hide" },
-                { type: "select", key: "hyprland:opt:cursor:warp_on_change_workspace", title: Translation.tr("Warp to new workspace"), icon: "ads_click" }
             ]
         },
         {

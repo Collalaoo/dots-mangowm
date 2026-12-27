@@ -12,6 +12,8 @@ import os
 import re
 import sys
 import tempfile
+import fcntl
+from contextlib import contextmanager
 
 KEY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
@@ -61,7 +63,29 @@ def parse_into(path, out):
             out[k] = v.strip()
 
 
+@contextmanager
+def _file_lock(path):
+    """Exclusive flock around read-modify-write (concurrent writers would
+    otherwise lose whole-file updates; last writer no longer silently wins)."""
+    lock_path = path + ".lock"
+    fd = open(lock_path, "a+")
+    try:
+        fcntl.flock(fd.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        fd.close()
+
+
 def apply_to_file(path, sets, resets):
+    with _file_lock(path):
+        _apply_to_file_unlocked(path, sets, resets)
+
+
+def _apply_to_file_unlocked(path, sets, resets):
     lines = read_lines(path)
     reset_set = set(resets)
     kept = []
@@ -80,6 +104,11 @@ def apply_to_file(path, sets, resets):
 
 
 def apply_monitor(path, name, spec):
+    with _file_lock(path):
+        _apply_monitor_unlocked(path, name, spec)
+
+
+def _apply_monitor_unlocked(path, name, spec):
     """Replace the monitor_rule line for `name` (or append one)."""
     line = f"monitor_rule=name:^{name}$,{spec}"
     lines = read_lines(path)

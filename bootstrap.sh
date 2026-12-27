@@ -64,7 +64,7 @@ build_mangowm_source() {
     sudo ninja -C scenefx/build install
   fi
   sudo ldconfig 2>/dev/null || true
-  rm -rf mango && git clone --depth 1 https://github.com/mangowm/mango.git
+  rm -rf mango && git clone -b 0.19.21 --depth 1 https://github.com/mangowm/mango.git
   meson setup mango/build mango -Dprefix=/usr
   sudo ninja -C mango/build install
   cd - >/dev/null
@@ -359,7 +359,9 @@ link_configs() {
         info "  Backed up $target → $bak"
       fi
     fi
-    cp -r "$DOTDIR/dots/.config/$dir" "$target" 2>/dev/null || true
+    if ! cp -r "$DOTDIR/dots/.config/$dir" "$target"; then
+      info "  WARNING: failed to copy $dir from $DOTDIR/dots/.config/$dir - check the source exists in the clone"
+    fi
   done
   # Helper scripts live inside the quickshell tree (scripts/mango/); nothing
   # needs to be copied to ~/.config/hypr any more.

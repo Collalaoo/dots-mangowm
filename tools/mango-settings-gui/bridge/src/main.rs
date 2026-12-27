@@ -74,6 +74,13 @@ fn handle(stream: &mut std::net::TcpStream, dist: &Path, default_cfg: Option<&Pa
         }
     }
 
+    if content_length > 1024 * 1024 {
+        let resp = json_response(413, "{\"ok\":false,\"error\":\"request body too large\"}");
+        stream.write_all(&resp)?;
+        stream.flush()?;
+        return Ok(());
+    }
+
     // read remaining body if needed
     let header_end = req.find("\r\n\r\n").map(|i| i + 4).unwrap_or(read);
     let mut body = if header_end <= read { buf[header_end..read].to_vec() } else { Vec::new() };
@@ -353,15 +360,8 @@ fn live_apply(opt: &Opt, value: &str) -> (bool, String) {
     if !has_mmsg() {
         return (false, "mmsg not found; saved to config only".to_string());
     }
-    // Comma values cannot be sent via mmsg setoption (comma-tokenized dispatch) — persist then reload.
-    if value.contains(',') {
-        let out = Command::new("mmsg").args(["dispatch", "reload_config"]).output();
-        return match out {
-            Ok(o) if o.status.success() => (true, "applied via reload_config (value contains comma)".to_string()),
-            Ok(o) => (false, format!("reload_config failed: {}", String::from_utf8_lossy(&o.stderr).trim())),
-            Err(e) => (false, format!("reload_config failed: {e}")),
-        };
-    }
+    // Comma values ARE safe live: mango setoption rejoins arg_value2..5 and
+    // the IPC 6th token is the unsplit remainder, keeping its commas.
     let arg = format!("setoption,{},{}", opt.key, value);
     let out = Command::new("mmsg").args(["dispatch", &arg]).output();
     match out {
@@ -371,16 +371,6 @@ fn live_apply(opt: &Opt, value: &str) -> (bool, String) {
             (false, if err.is_empty() { "mmsg setoption failed".to_string() } else { format!("mmsg setoption failed: {err}") })
         }
         Err(e) => (false, format!("mmsg failed: {e}")),
-    }
-}
-
-fn live_reload() -> (bool, String) {
-    if !has_mmsg() { return (false, "mmsg not found; saved to config only".to_string()); }
-    let out = Command::new("mmsg").args(["dispatch", "reload_config"]).output();
-    match out {
-        Ok(o) if o.status.success() => (true, "applied via reload_config".to_string()),
-        Ok(o) => (false, format!("reload_config failed: {}", String::from_utf8_lossy(&o.stderr).trim())),
-        Err(e) => (false, format!("reload_config failed: {e}")),
     }
 }
 
@@ -431,8 +421,10 @@ fn reset_json(cfg_path: &Path, key: &str, live: bool) -> String {
         None => (write_target_path(&config).display().to_string(), opt.default.to_string()),
     };
     // Live-apply the actual effective value so persisted and running state match.
+    // Comma values go through setoption exactly like the set path (live_apply):
+    // mango rejoins commas, so no reload_config special case.
     let (applied, apply_msg) = if live {
-        if effective.contains(',') { live_reload() } else { live_apply(opt, &effective) }
+        live_apply(opt, &effective)
     } else {
         (false, "live preview off".to_string())
     };

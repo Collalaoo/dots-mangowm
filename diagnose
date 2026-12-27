@@ -51,14 +51,22 @@ _check_distro() {
   lsb_release -a || cat /etc/os-release || cat /etc/lsb-release
 }
 _check_venv() {
-  source $(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate
+  local venv_dir
+  venv_dir="$(eval echo "${ILLOGICAL_IMPULSE_VIRTUAL_ENV:-}")"
+  if [[ -z "$venv_dir" || ! -f "$venv_dir/bin/activate" ]]; then
+    echo "venv activate not found: '$venv_dir/bin/activate' (ILLOGICAL_IMPULSE_VIRTUAL_ENV='${ILLOGICAL_IMPULSE_VIRTUAL_ENV:-<unset>}')"
+    return 0
+  fi
+  source "$venv_dir/bin/activate"
   which python
   deactivate
 }
 _check_quickshell_version() {
+  command -v pacman >/dev/null 2>&1 || { echo "pacman not found (non-Arch distro), skipping"; return 0; }
   pacman -Q | grep -E 'quickshell|qt6-base'
 }
 _check_PKGBUILD_version() {
+  command -v pacman >/dev/null 2>&1 || { echo "pacman not found (non-Arch distro), skipping"; return 0; }
   pacman -Q | grep '^illogical-impulse-'
 }
 

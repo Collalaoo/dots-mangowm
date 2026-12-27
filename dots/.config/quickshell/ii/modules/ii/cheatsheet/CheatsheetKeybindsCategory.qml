@@ -118,8 +118,9 @@ Column {
     function containsNonFirstRepetitive(bind) {
         const key = bind.key;
         if (key.includes("mouse") || key.includes("page")) return false;
-        // Contains non-1 number
-        if (/\d/.test(key) && !key.includes("1")) return true;
+        if (/^XF86/i.test(key)) return false; // never collapse XF86* keys
+        // Plain number keys only (e.g. "2" collapses into "1")
+        if (/^\d+$/.test(key) && key !== "1") return true;
         // Contains non-left direction
         if (/^(right|up|down)\b/i.test(key)) return true;
         return false;

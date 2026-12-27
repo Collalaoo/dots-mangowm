@@ -10,7 +10,7 @@ Singleton {
     signal gammaChangeAttempt()
 
     readonly property real gammaLowerLimit: 25
-    readonly property bool isNiri: WM.compositor !== "hyprland" // niri+mango use wlsunset; hyprsunset IPC is Hyprland-only
+    readonly property bool usesWlsunset: WM.compositor !== "hyprland" // mango/niri use wlsunset; hyprsunset IPC is Hyprland-only
 
     property string from: Config.options?.light?.night?.from ?? "19:00"
     property string to: Config.options?.light?.night?.to ?? "06:30"
@@ -82,12 +82,12 @@ Singleton {
     }
 
     function startHyprsunset() {
-        if (root.isNiri) return;
+        if (root.usesWlsunset) return;
         Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
     }
 
     function load() {
-        if (root.isNiri) {
+        if (root.usesWlsunset) {
             root.disableTemperature();
             return;
         }
@@ -96,8 +96,8 @@ Singleton {
     }
 
     function enableTemperature() {
-        if (root.isNiri) {
-            root.startNiriSunset(root.colorTemperature);
+        if (root.usesWlsunset) {
+            root.startWlsunset(root.colorTemperature);
         } else {
             root.startHyprsunset();
             Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
@@ -106,8 +106,8 @@ Singleton {
     }
 
     function disableTemperature() {
-        if (root.isNiri) {
-            root.stopNiriSunset();
+        if (root.usesWlsunset) {
+            root.stopWlsunset();
         } else {
             Quickshell.execDetached(["hyprctl", "hyprsunset", "identity"]);
         }
@@ -118,27 +118,27 @@ Singleton {
         root.gamma = Math.max(root.gammaLowerLimit, Math.min(100, gamma));
         root.gammaChangeAttempt();
 
-        if (root.isNiri) {
+        if (root.usesWlsunset) {
             return;
         }
         root.startHyprsunset();
         Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset gamma ${root.gamma}`]);
     }
 
-    function startNiriSunset(temp) {
+    function startWlsunset(temp) {
         const low = temp;
         const high = temp + 50;
         Quickshell.execDetached(["bash", "-c",
-            `pkill -x wlsunset; sleep 0.05; wlsunset -T ${high} -t ${low} -S 23:59 -s 00:00 -d 1 & disown`]);
+            `pkill -x wlsunset; for i in $(seq 20); do pidof wlsunset >/dev/null || break; sleep 0.05; done; wlsunset -T ${high} -t ${low} -S 23:59 -s 00:00 -d 1 & disown`]);
     }
 
-    function stopNiriSunset() {
+    function stopWlsunset() {
         Quickshell.execDetached(["bash", "-c", "pkill -x wlsunset"]);
     }
 
     function fetchState() {
-        if (root.isNiri) {
-            niriFetchProc.running = true;
+        if (root.usesWlsunset) {
+            wlsunsetFetchProc.running = true;
         } else {
             fetchProc.running = true;
         }
@@ -161,7 +161,7 @@ Singleton {
     }
 
     Process {
-        id: niriFetchProc
+        id: wlsunsetFetchProc
         running: false
         command: ["bash", "-c", "pgrep -x wlsunset"]
         stdout: StdioCollector {
@@ -191,8 +191,8 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            if (root.isNiri) {
-                root.startNiriSunset(Config.options.light.night.colorTemperature);
+            if (root.usesWlsunset) {
+                root.startWlsunset(Config.options.light.night.colorTemperature);
             } else {
                 Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
             }

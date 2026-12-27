@@ -28,7 +28,7 @@ Singleton {
         for (const raw of lines) {
             const line = raw.trim();
             if (!line || line.startsWith("#")) continue;
-            const m = line.match(/^bind[lsrpcn]*\s*=\s*(.*)$/);
+            const m = line.match(/^(?:bind[lsrpcn]*|mousebind|axisbind|gesturebind)\s*=\s*(.*)$/);
             if (!m) continue;
             const rest = m[1];
             const descMatch = rest.match(/#"(.*?)"/);

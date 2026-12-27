@@ -1,45 +1,34 @@
 import QtQuick
-import Quickshell.Io
-import qs.modules.common.models.hyprland
+import Quickshell
 import qs.services
 
 QuickToggleModel {
     id: root
     name: Translation.tr("Game mode")
-    toggled: !confOpt.value
+    // Session-only toggled state (base property), set in mainAction below.
+    // Truly session-only (like classicStyle/GameMode.qml): live setoption on
+    // enable, reload_config on disable — nothing is written to Overrides.conf,
+    // so a qs restart (toggled=false) can never leave game values applied.
     icon: "gamepad"
+
+    readonly property var gameModeSets: ({
+        "animations": "0", "shadows": "0", "blur": "0",
+        "gap_inner_horizontal": "0", "gap_inner_vertical": "0",
+        "gap_outer_horizontal": "0", "gap_outer_vertical": "0",
+        "border_px": "1", "border_radius": "0", "allow_tearing": "1"
+    })
 
     mainAction: () => {
         root.toggled = !root.toggled;
         if (root.toggled) {
-            HyprlandConfig.setMany({
-                "animations:enabled": 0,
-                "decoration:shadow:enabled": 0,
-                "decoration:blur:enabled": 0,
-                "general:gaps_in": 0,
-                "general:gaps_out": 0,
-                "general:border_size": 1,
-                "decoration:rounding": 0,
-                "general:allow_tearing": 1
-            });
+            let parts = [];
+            for (const k in root.gameModeSets) parts.push(`mmsg dispatch setoption,${k},${root.gameModeSets[k]}`);
+            Quickshell.execDetached(["bash", "-c", parts.join("; ")]);
         } else {
-            HyprlandConfig.resetMany([ //
-                "animations:enabled", //
-                "decoration:shadow:enabled", //
-                "decoration:blur:enabled", //
-                "general:gaps_in", //
-                "general:gaps_out", //
-                "general:border_size", //
-                "decoration:rounding", //
-                "general:allow_tearing", //
-            ]);
+            // setoption is temporary: reloading drops the game-mode values.
+            Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
         }
     }
 
-    HyprlandConfigOption {
-        id: confOpt
-        key: "animations:enabled"
-    }
-
-    tooltipText: Translation.tr("Game mode")
+    tooltipText: Translation.tr("Game mode (session only)")
 }

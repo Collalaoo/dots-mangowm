@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate KEYBINDS.md from dots/.config/mango/Keybinds.conf.
 
-Parser mirrors services/HyprlandKeybinds.qml so the doc stays in sync with
-what the shell cheatsheet/launcher see. Source of truth is Keybinds.conf.
+Parser mirrors services/HyprlandKeybinds.qml (bind + mousebind/axisbind/
+gesturebind) so the doc stays in sync with what the shell
+cheatsheet/launcher see. Source of truth is Keybinds.conf.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ MOD_NAMES = {"SUPER", "CTRL", "CONTROL", "ALT", "SHIFT", "MOD1", "MOD2", "MOD3",
 BIND_RE = re.compile(r"^bind[lsrpcn]*\s*=\s*(.*)$")
 DESC_RE = re.compile(r'#"(.*?)"')
 CAT_RE = re.compile(r"^([^:]+):\s*(.*)$")
-MOUSE_RE = re.compile(r"^(mousebind|axisbind|gesturebind)\s*=")
+MOUSE_RE = re.compile(r"^(mousebind|axisbind|gesturebind)\s*=\s*(.*)$")
 
 
 def cap(s: str) -> str:
@@ -76,12 +77,39 @@ def parse_binds(lines: list[str]):
     return binds, groups
 
 
-def parse_extra(lines: list[str]) -> list[str]:
+def parse_extra(lines: list[str]):
+    """Parse mousebind/axisbind/gesturebind lines into table entries.
+
+    Same field logic as parse_binds/QML: MODS(+joined),KEY,DISPATCHER[,ARGS]
+    (gesturebind: MODS,DIRECTION,FINGERS,DISPATCHER[,ARGS]).
+    """
     out = []
     for raw in lines:
         line = raw.strip()
-        if MOUSE_RE.match(line):
-            out.append(line)
+        if not line or line.startswith("#"):
+            continue
+        m = MOUSE_RE.match(line)
+        if not m:
+            continue
+        kind, rest = m.group(1), m.group(2)
+        desc_m = DESC_RE.search(rest)
+        desc = desc_m.group(1) if desc_m else ""
+        body = rest[:desc_m.start()].strip() if desc_m else rest
+        parts = body.split(",")
+        if len(parts) < 3:
+            continue
+        mods = []
+        for tok in parts[0].split("+"):
+            tok = tok.strip()
+            if tok and tok.lower() != "none":
+                mods.append(cap(tok))
+        key = parts[1].strip()
+        action = ",".join(parts[2:]).strip()
+        if not key:
+            continue
+        cat_m = CAT_RE.match(desc)
+        label = cat_m.group(2).strip() if cat_m else (desc or action)
+        out.append({"kind": kind, "mods": mods, "key": key, "action": action, "label": label})
     return out
 
 
@@ -129,9 +157,10 @@ def render(conf_rel: str, conf_abs: str) -> str:
     if extras:
         out.append("## Mouse / axis / gestures")
         out.append("")
-        out.append("```")
-        out.extend(extras)
-        out.append("```")
+        out.append("| Bind | Action | Command/dispatcher |")
+        out.append("|---|---|---|")
+        for b in extras:
+            out.append(f"| `{esc(fmt_bind(b['mods'], b['key']))}` | {esc(b['label'])} | {fmt_action(b['action'])} |")
         out.append("")
 
     return "\n".join(out) + "\n"
@@ -183,7 +212,7 @@ def main() -> int:
         conf_lines = f.read().splitlines()
     binds, _ = parse_binds(conf_lines)
     extras = parse_extra(conf_lines)
-    print(f"wrote {md_abs} ({len(binds)} binds, {len(extras)} mouse/axis/gesture lines)")
+    print(f"wrote {md_abs} ({len(binds)} binds, {len(extras)} mouse/axis/gesture entries)")
     return 0
 
 

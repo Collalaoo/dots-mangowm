@@ -13,7 +13,7 @@ NestableObject {
     id: root
 
     required property string key
-    readonly property bool fetching: false
+    property bool fetching: false
     property bool set: false
     property var value: undefined
 
@@ -30,14 +30,25 @@ NestableObject {
 
     function _syncFromOptions() {
         const v = HyprlandOptions.values[root.key];
+        root.fetching = false;
         root.set = v !== undefined;
         if (v !== undefined) root.value = v;
     }
     function fetch() {
+        root.fetching = true;
         HyprlandOptions.refresh();
-        root._syncFromOptions();
+        // Sync now only from already-loaded values; otherwise fetching
+        // stays true until HyprlandOptions.values changes.
+        if (HyprlandOptions.values[root.key] !== undefined) root._syncFromOptions();
     }
     function setValue(newValue) {
+        // Surface failure instead of optimistic-then-silent: unmapped keys
+        // are dropped (and logged) by HyprlandConfig, so revert here.
+        const mapped = HyprlandConfig.keyMap[root.key];
+        if (mapped === undefined || mapped.length === 0) {
+            console.log("[HyprlandConfigOption] no MangoWM mapping for", root.key, "- value not applied");
+            return;
+        }
         root.value = newValue;
         root.set = true;
         HyprlandConfig.set(root.key, newValue);

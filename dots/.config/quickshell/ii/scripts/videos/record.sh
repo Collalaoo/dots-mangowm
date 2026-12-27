@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 CONFIG_FILE="$HOME/.config/illogical-impulse/config.json"
 JSON_PATH=".screenRecord.savePath"
-CUSTOM_PATH=$(jq -r "$JSON_PATH" "$CONFIG_FILE" 2>/dev/null)
+CUSTOM_PATH=$(jq -r "$JSON_PATH // empty" "$CONFIG_FILE" 2>/dev/null)
 RECORDING_DIR=""
-if [[ -n "$CUSTOM_PATH" ]]; then
+if [[ -n "$CUSTOM_PATH" && "$CUSTOM_PATH" != "null" ]]; then
     RECORDING_DIR="$CUSTOM_PATH"
 else
     RECORDING_DIR="$HOME/Videos"
@@ -12,8 +12,18 @@ fi
 set_recording_state() {
     local state=$1
     local STATE_FILE="$HOME/.local/state/quickshell/states.json"
-    local tmp=$(mktemp)
-    jq ".record.enable = $state" "$STATE_FILE" > "$tmp" && mv "$tmp" "$STATE_FILE"
+    mkdir -p "$(dirname "$STATE_FILE")"
+    local tmp
+    tmp=$(mktemp "$(dirname "$STATE_FILE")/.states.XXXXXX") || return 1
+    exec 9>"$STATE_FILE.lock"
+    flock 9
+    if jq ".record.enable = $state" "$STATE_FILE" > "$tmp"; then
+        mv "$tmp" "$STATE_FILE"
+    else
+        rm -f "$tmp"
+    fi
+    flock -u 9
+    exec 9>&-
 }
 
 getdate() {
@@ -56,12 +66,23 @@ build_audio_source() {
     fi
 
     if [[ -n "$system_source" && -n "$mic_source" ]]; then
-        local mix="qs_record_mix" module
-        module=$(pactl load-module module-null-sink sink_name="$mix" sink_properties=device.description=QuickshellRecordMix) || return
-        MIX_MODULES+=("$module")
-        module=$(pactl load-module module-loopback source="$system_source" sink="$mix" latency_msec=30) && MIX_MODULES+=("$module")
-        module=$(pactl load-module module-loopback source="$mic_source" sink="$mix" latency_msec=30) && MIX_MODULES+=("$module")
-        AUDIO_SOURCE="${mix}.monitor"
+        local mix="qs_record_mix" module ok=1
+        module=$(pactl load-module module-null-sink sink_name="$mix" sink_properties=device.description=QuickshellRecordMix) || ok=0
+        [[ $ok -eq 1 ]] && MIX_MODULES+=("$module")
+        if [[ $ok -eq 1 ]]; then
+            module=$(pactl load-module module-loopback source="$system_source" sink="$mix" latency_msec=30) && MIX_MODULES+=("$module") || ok=0
+        fi
+        if [[ $ok -eq 1 ]]; then
+            module=$(pactl load-module module-loopback source="$mic_source" sink="$mix" latency_msec=30) && MIX_MODULES+=("$module") || ok=0
+        fi
+        if [[ $ok -eq 1 ]]; then
+            AUDIO_SOURCE="${mix}.monitor"
+        else
+            # Do not claim the mix monitor when a loopback failed; fall
+            # back to the system source only.
+            cleanup_audio
+            AUDIO_SOURCE="$system_source"
+        fi
     elif [[ -n "$system_source" ]]; then
         AUDIO_SOURCE="$system_source"
     elif [[ -n "$mic_source" ]]; then
@@ -138,7 +159,8 @@ done
 
 if pgrep wf-recorder > /dev/null; then
     notify-send "Recording Stopped" "Stopped" -a 'Recorder' &
-    pkill wf-recorder &
+    pkill wf-recorder
+    for i in $(seq 20); do pgrep wf-recorder >/dev/null || break; sleep 0.1; done
     set_recording_state false
 else
     if [[ $FULLSCREEN_FLAG -eq 0 ]]; then

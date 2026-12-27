@@ -20,6 +20,7 @@ Singleton {
     property string currentLayoutCode: ""
     property string baseLayoutFilePath: "/usr/share/X11/xkb/rules/base.lst"
     property bool needsLayoutRefresh: false
+    property int _kbBackoff: 1000
 
     onCurrentLayoutNameChanged: root.updateLayoutCode()
 
@@ -49,6 +50,7 @@ Singleton {
     Process {
         id: getLayoutProc
         command: ["cat", root.baseLayoutFilePath]
+        onExited: (code, status) => { if (code !== 0) console.log("[HyprlandXkb] cat", root.baseLayoutFilePath, "failed:", code); }
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
@@ -85,12 +87,13 @@ Singleton {
             splitMarker: "\n"
             onRead: (line) => {
                 if (!line || line.trim().length === 0) return;
+                root._kbBackoff = 1000;
                 try { const j = JSON.parse(line); if (j && j.layout) root._applyLayout(j.layout); } catch (e) {}
             }
         }
-        onExited: (code, status) => kbRestart.restart()
+        onExited: (code, status) => { kbRestart.interval = root._kbBackoff; kbRestart.restart(); root._kbBackoff = Math.min(root._kbBackoff * 2, 30000); }
     }
-    Timer { id: kbRestart; interval: 1000; onTriggered: { if (WM.compositor === "mango" || WM.compositor === "unknown") watchKbLayout.running = true; } }
+    Timer { id: kbRestart; interval: 1000; onTriggered: { if (WM.compositor === "mango") watchKbLayout.running = true; } }
 
     // layoutCodes seed: xkb_rules_layout from the Mango config.
     Process {
@@ -109,7 +112,7 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (WM.compositor !== "mango" && WM.compositor !== "unknown") return;
+        if (WM.compositor !== "mango") return;
         fetchKbLayout.running = true;
         fetchConfiguredLayouts.running = true;
         watchKbLayout.running = true;

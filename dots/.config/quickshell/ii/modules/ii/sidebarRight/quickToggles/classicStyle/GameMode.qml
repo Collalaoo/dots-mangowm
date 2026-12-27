@@ -7,7 +7,10 @@ import Quickshell.Io
 QuickToggleButton {
     id: root
     buttonIcon: "gamepad"
-    toggled: toggled
+    // Session-only state: no native get-option exists, so this property is
+    // the single source of truth, updated only here on apply.
+    property bool gameModeActive: false
+    toggled: root.gameModeActive
 
     readonly property var gameModeSets: ({
         "animations": "0", "shadows": "0", "blur": "0",
@@ -23,20 +26,12 @@ QuickToggleButton {
     }
 
     onClicked: {
-        root.toggled = !root.toggled;
-        if (root.toggled) {
+        root.gameModeActive = !root.gameModeActive;
+        if (root.gameModeActive) {
             root._applySets();
         } else {
             // setoption is temporary: reloading drops the game-mode values.
             Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
-        }
-    }
-    Process {
-        id: fetchActiveState
-        running: true
-        command: ["bash", "-c", `test "$(python3 ${HyprlandConfig.configuratorScriptPath} --dump ${HyprlandConfig.generalPath} ${HyprlandConfig.overridesPath} | jq -r '.animations // "1"')" = "0"`]
-        onExited: (exitCode, exitStatus) => {
-            root.toggled = exitCode === 0;
         }
     }
     StyledToolTip {

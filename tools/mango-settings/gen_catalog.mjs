@@ -33,33 +33,9 @@ const { MANGO_VERSION } = await import(join(stage, "version.ts"));
 // set_value_default + CLAMP ranges) but missing from the 0.18.6 web schema.
 // Appended only when absent from GLOBALS, so a future schema that gains
 // them wins automatically.
-const EXTRA_GLOBALS = [
-  { key: "animation_duration_overview", type: "int", default: 300, min: 0, max: 50000,
-    label: "Overview Animation Duration",
-    description: "Overview enter and exit animation duration (ms). mango >= 0.19 only.",
-    category: "animation", aliases: ["overview duration", "overview ms"] },
-  { key: "cursor_open_warp", type: "bool", default: false,
-    label: "Cursor Open Warp",
-    description: "Warp cursor when opening a window. mango >= 0.19 only.",
-    category: "behaviour", aliases: ["warp on open"] },
-  { key: "workspace_overview_border_width", type: "int", default: 2, min: 0, max: 100,
-    label: "Workspace Overview Border Width",
-    description: "Border width in the workspace overview grid. mango >= 0.19 only.",
-    category: "layout", aliases: ["overview border"] },
-  { key: "workspace_overview_gap", type: "int", default: 5, min: 0, max: 1000,
-    label: "Workspace Overview Gap",
-    description: "Gap between windows in the workspace overview grid. mango >= 0.19 only.",
-    category: "layout", aliases: ["overview grid gap"] },
-  { key: "workspace_overview_occupied_keep_seen_tags", type: "bool", default: true,
-    label: "Workspace Overview Keep Seen Tags",
-    description: "Keep already-seen (occupied) tags visible in the workspace overview. mango >= 0.19 only.",
-    category: "layout", aliases: ["overview occupied tags"] },
-  { key: "workspace_overview_scroll_direction", type: "enum", default: "vertical",
-    options: [{ value: "vertical" }, { value: "horizontal" }],
-    label: "Workspace Overview Scroll Direction",
-    description: "Scrolling direction in the workspace overview. mango >= 0.19 only.",
-    category: "layout", aliases: ["overview scroll"] },
-];
+// Single source of truth: tools/mango-settings/extra_globals.json
+// (mango option_defs.c 0.19.21 keys missing from the 0.18.6 web schema).
+const EXTRA_GLOBALS = JSON.parse(readFileSync(new URL("./extra_globals.json", import.meta.url), "utf8"));
 const EXTRA_META = Object.fromEntries(
   EXTRA_GLOBALS.map((o) => [o.key, { category: o.category, aliases: o.aliases }])
 );

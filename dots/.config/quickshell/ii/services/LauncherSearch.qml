@@ -463,7 +463,7 @@ Singleton {
                     result = result.concat(flatten(child));
                 }
                 return result;
-            })(HyprlandKeybinds.keybinds);
+            })(HyprlandKeybinds.keybindTree);
 
             return flatBinds.filter(bind => {
                 if (!bind.comment) return false;

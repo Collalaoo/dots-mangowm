@@ -11,15 +11,16 @@ import qs.services
  * Live MangoWM tiling-layout + keymode status.
  * Port of x0d7x/mangowm-status (Noctalia plugin) to this Quickshell shell:
  * layout comes from HyprlandData (mmsg all-monitors/all-tags streams),
- * keymode from a dedicated `mmsg watch keymode` stream with a 5 s poll
- * fallback. Layout switching uses `mmsg dispatch setlayout,<name>`.
+ * keymode from a dedicated `mmsg watch keymode` stream (no poll fallback).
+ * Layout switching uses `mmsg dispatch setlayout,<name>`.
  */
 Singleton {
     id: root
 
     // code -> display meta. Code is Mango's layout symbol; letter is the
     // one-letter badge text (CT -> C, VS -> V, ... like upstream).
-    readonly property var layoutMeta: ({
+    // Fallback until `mmsg get layouts` loads (symbol+name from mango).
+    property var layoutMeta: ({
         "T":  { name: "tile",              letter: "T", glyph: "view_column_2" },
         "S":  { name: "scroller",          letter: "S", glyph: "menu" },
         "G":  { name: "grid",              letter: "G", glyph: "dashboard" },
@@ -36,7 +37,7 @@ Singleton {
         "VF": { name: "vertical_fair",     letter: "F", glyph: "grid_view" }
     })
     // Picker order (all 14) and scroll-cycling order (core layouts).
-    readonly property list<string> layoutOrder: ["T", "S", "G", "M", "K", "CT", "RT", "DW", "F", "VS", "VT", "VG", "VK", "VF"]
+    property var layoutOrder: ["T", "S", "G", "M", "K", "CT", "RT", "DW", "F", "VS", "VT", "VG", "VK", "VF"]
     readonly property list<string> coreOrder: ["T", "S", "G", "M", "K", "CT", "RT", "DW", "F"]
 
     property string layoutCode: "T"
@@ -56,10 +57,11 @@ Singleton {
         return Config.options?.bar?.mangowmStatus?.enable ?? true;
     }
     function _isMango() {
-        return WM.compositor === "mango" || WM.compositor === "unknown";
+        return WM.compositor === "mango";
     }
+    property int _keymodeBackoff: 1000
 
-    function _applyLayoutCode(code, fromUser) {
+    function _applyLayoutCode(code) {
         if (!code || !layoutMeta[code]) return;
         if (!root._layoutInitialized) {
             root._layoutInitialized = true;
@@ -68,27 +70,21 @@ Singleton {
             return;
         }
         if (code === root.layoutCode) {
-            if (root._pendingLayoutCode !== "" && code === root._pendingLayoutCode)
-                root._pendingLayoutCode = "";
+            if (root._pendingLayoutCode === code) root._pendingLayoutCode = "";
             return;
         }
         if (root._pendingLayoutCode !== "") {
             if (code === root._pendingLayoutCode) {
+                // Only emission site: confirmation of a user setlayout.
                 root.layoutCode = code;
-                if (!fromUser) {
-                    root._pendingLayoutCode = "";
-                    return; // already emitted optimistically
-                }
-                // fromUser: keep pending until confirmation, but emit now
+                root._pendingLayoutCode = "";
                 root.layoutSwitched();
-                return;
+            } else {
+                root.layoutCode = code; // stale/intermediate while pending: silent
             }
-            // Stale/intermediate update while a user-requested layout is pending.
-            root.layoutCode = code;
             return;
         }
-        root.layoutCode = code;
-        root.layoutSwitched();
+        root.layoutCode = code; // tag/monitor/external change: silent
     }
 
     function _deriveLayout() {
@@ -125,19 +121,21 @@ Singleton {
         const meta = layoutMeta[code];
         if (!meta) return;
         HyprlandData.dispatchMango("setlayout", meta.name);
-        // Optimistic; HyprlandData streams will confirm.
+        // No optimistic apply/emit: HyprlandData streams confirm, then
+        // _applyLayoutCode emits layoutSwitched from this pending path only.
         if (code !== root.layoutCode && root._layoutInitialized) {
             root._pendingLayoutCode = code;
             pendingLayoutClear.restart();
         }
-        root._applyLayoutCode(code, true);
     }
 
     function cycle(steps) {
         if (!_isMango()) return;
         const n = coreOrder.length;
         let idx = coreOrder.indexOf(root.layoutCode);
-        if (idx < 0) idx = 0;
+        // Non-core (vertical) start: forward wraps to first core, backward
+        // steps to last core (verticals sit after the core block).
+        if (idx < 0) idx = steps >= 0 ? -1 : 0;
         idx = ((idx + steps) % n + n) % n;
         setLayoutByCode(coreOrder[idx]);
     }
@@ -148,6 +146,31 @@ Singleton {
         function onWorkspacesChanged() { root._deriveLayout(); }
         function onFocusedWorkspaceChanged(id) { root._deriveLayout(); }
         function onFocusedMonitorChanged() { root._deriveLayout(); }
+    }
+
+    Process {
+        id: getLayouts
+        command: ["mmsg", "get", "layouts"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const j = JSON.parse(text);
+                    const arr = j.layouts ?? [];
+                    if (arr.length === 0) return;
+                    const next = Object.assign({}, root.layoutMeta);
+                    const order = [];
+                    for (const e of arr) {
+                        if (!e.symbol) continue;
+                        order.push(e.symbol);
+                        const prev = next[e.symbol];
+                        next[e.symbol] = { name: e.name ?? prev?.name ?? e.symbol, letter: prev?.letter ?? e.symbol.charAt(0), glyph: prev?.glyph ?? "dashboard" };
+                    }
+                    root.layoutMeta = next;
+                    if (order.length > 0) root.layoutOrder = order;
+                    root._deriveLayout();
+                } catch (e) { console.log("[MangowmStatus] layouts parse:", e); }
+            }
+        }
     }
 
     Process {
@@ -168,26 +191,13 @@ Singleton {
             splitMarker: "\n"
             onRead: (line) => {
                 if (!line || line.trim().length === 0) return;
+                root._keymodeBackoff = 1000;
                 try { const j = JSON.parse(line); if (j && j.keymode) root._applyKeymode(j.keymode, true); } catch (e) {}
             }
         }
-        onExited: (code, status) => keymodeRestart.restart()
+        onExited: (code, status) => { keymodeRestart.interval = root._keymodeBackoff; keymodeRestart.restart(); root._keymodeBackoff = Math.min(root._keymodeBackoff * 2, 30000); }
     }
     Timer { id: keymodeRestart; interval: 1000; onTriggered: { if (root._isMango()) watchKeymode.running = true; } }
-
-    // Low-rate polling fallback (upstream uses 5 s for layout; ours is
-    // already live via HyprlandData, so only keymode needs the fallback).
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (root._isMango()) {
-                HyprlandData.updateMonitors();
-                getKeymode.running = true;
-            }
-        }
-    }
 
     // Clears a pending user-requested layout if confirmation never arrives
     // (e.g. overridden by an external change during the pending window).
@@ -215,6 +225,7 @@ Singleton {
     Component.onCompleted: {
         if (!_isMango()) return;
         root._deriveLayout();
+        getLayouts.running = true;
         getKeymode.running = true;
         watchKeymode.running = true;
     }

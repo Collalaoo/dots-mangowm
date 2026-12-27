@@ -2,6 +2,8 @@ import QtQuick
 import Quickshell.Hyprland
 import qs.services
 
+// MangoWM toggles go through Keybinds.conf IPC (`qs -c ii ipc call ...`),
+// so this Hyprland GlobalShortcut loader is inert under mango (by design).
 Loader {
     id: root
 

@@ -21,7 +21,7 @@ MouseArea {
     readonly property var statusOpts: Config.options.bar.mangowmStatus
     readonly property bool isDefaultMode: MangowmStatus.keymode === "default"
     readonly property bool showBadge: (statusOpts?.enable ?? true)
-        && (WM.compositor === "mango" || WM.compositor === "unknown")
+        && WM.compositor === "mango"
         && !((statusOpts?.hideOnDefault ?? false) && root.isDefaultMode)
 
     visible: root.showBadge

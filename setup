@@ -56,11 +56,6 @@ for dir in mango quickshell foot fuzzel kitty matugen mpv wlogout fish fontconfi
     fi
 done
 
-# Link scripts
-ln -sf "$DOTFILES_DIR/dots/.config/hypr/hyprland/scripts" "$HOME/.config/hypr/hyprland/scripts"
-
 echo ""
 echo "==> Done! Configs linked to ~/.config/"
 echo "    Start MangoWM and Quickshell to apply."
-echo "    Run the patch script for QML IPC:"
-echo "      bash ~/.config/hypr/hyprland/scripts/mangowm-patch.sh"

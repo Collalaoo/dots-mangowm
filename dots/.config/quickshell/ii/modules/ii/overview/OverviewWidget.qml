@@ -183,7 +183,12 @@ Item {
                         // console.log(JSON.stringify(ToplevelManager.toplevels.values.map(t => t), null, 2))
                         return ToplevelManager.toplevels.values.filter((toplevel) => {
                             var win = HyprlandData.clientForToplevel(toplevel)
-                            const inWorkspaceGroup = (root.workspaceGroup * root.workspacesShown < win?.workspace?.id && win?.workspace?.id <= (root.workspaceGroup + 1) * root.workspacesShown)
+                            const wsId = win?.workspace?.id ?? 0
+                            // TAG0-only/global clients carry sentinel wsId=0: no
+                            // canvas cell exists (getWsRow/Column would give -1),
+                            // so never instantiate them (cf. NiriOverview wsId>=1).
+                            if (wsId < 1) return false;
+                            const inWorkspaceGroup = (root.workspaceGroup * root.workspacesShown < wsId && wsId <= (root.workspaceGroup + 1) * root.workspacesShown)
                             return inWorkspaceGroup;
                         })
                     }

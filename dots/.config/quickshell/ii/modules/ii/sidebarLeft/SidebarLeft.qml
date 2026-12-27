@@ -22,45 +22,8 @@ Scope { // Scope
         root.detach = !root.detach;
     }
 
-    Process { // Dodge cursor away, pin, move cursor back
-        id: pinWithFunnyHyprlandWorkaroundProc
-        property var hook: null
-        property int cursorX;
-        property int cursorY;
-        function doIt() {
-            command = ["mmsg", "get", "cursorpos"]
-            hook = (output) => {
-                try { const j = JSON.parse(output); cursorX = j.x ?? 0; cursorY = j.y ?? 0; }
-                catch (e) { cursorX = parseInt(output.split(",")[0]); cursorY = parseInt(output.split(",")[1]); }
-                doIt2();
-            }
-            running = true;
-        }
-        function doIt2(output) {
-            command = ["bash", "-c", "hyprctl dispatch 'hl.dsp.cursor.move({x=9999,y=9999})'"];
-            hook = () => {
-                doIt3();
-            }
-            running = true;
-        }
-        function doIt3(output) {
-            root.pin = !root.pin;
-            command = ["bash", "-c", `sleep 0.01; hyprctl dispatch 'hl.dsp.cursor.move({x=${cursorX},y=${cursorY}})'`];
-            hook = null
-            running = true;
-        }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                pinWithFunnyHyprlandWorkaroundProc.hook(text);
-            }
-        }
-    }
-
     function togglePin() {
-        // MangoWM has no cursor-warp dispatcher; toggling pin needs no dodge.
-        if (WM.compositor === "mango") root.pin = !root.pin;
-        else if (!root.pin) pinWithFunnyHyprlandWorkaroundProc.doIt()
-        else root.pin = !root.pin;
+        root.pin = !root.pin;
     }
 
     property bool loaded: false

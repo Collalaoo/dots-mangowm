@@ -49,7 +49,15 @@ Singleton {
         return isNaN(n) ? -1 : n;
     }
     function _isMango() {
-        return WM.compositor === "mango" || WM.compositor === "unknown";
+        return WM.compositor === "mango";
+    }
+    property int _clientsBackoff: 1000
+    property int _monitorsBackoff: 1000
+    property int _tagsBackoff: 1000
+    function _scheduleWatchRestart(timer, prop) {
+        timer.interval = root[prop];
+        timer.restart();
+        root[prop] = Math.min(root[prop] * 2, 30000);
     }
     function _execMmsg(args) {
         Quickshell.execDetached(["mmsg"].concat(args));
@@ -69,9 +77,10 @@ Singleton {
     function _workspaceIdForClient(c) {
         const tags = c.tags ?? [];
         // tags_mask_to_array() prepends 0 when TAG0 (all-tags) is set;
-        // the visible tag is the first positive entry.
+        // the visible tag is the first positive entry. TAG0-only clients
+        // (global/special) get sentinel 0 - not attributed to the active tag.
         const positive = tags.find(x => x > 0);
-        return positive ?? (root.activeWorkspace?.id ?? 1);
+        return positive ?? 0;
     }
 
     function _normalizeClient(c) {
@@ -108,7 +117,9 @@ Singleton {
 
     function _normalizeMonitor(m, idx) {
         const activeTags = m.active_tags ?? [];
-        const activeWsId = activeTags.length > 0 ? activeTags[0] : 1;
+        // active_tags[0]==0 in mango overview (ipc.c) - keep previous active.
+        const activeWsId = (activeTags.length > 0 && activeTags[0] > 0) ? activeTags[0]
+            : (root._prevActiveWsId > 0 ? root._prevActiveWsId : 1);
         const transformMap = { "normal": 0, "90": 1, "180": 2, "270": 3,
                                "flipped": 4, "flipped-90": 5, "flipped-180": 6, "flipped-270": 7 };
         return {
@@ -241,11 +252,19 @@ Singleton {
             const hit = root.windowByAddress[String(addr)] ?? root.windowByAddress[_hex(_idFromAddr(addr))];
             if (hit) return hit;
         }
-        // Generic Wayland toplevels (Mango): match by appId + title.
-        const byTitle = root.windowList.filter(w => w.class === (toplevel.appId ?? "") && w.title === (toplevel.title ?? ""));
-        if (byTitle.length > 0) return byTitle[0];
-        const byApp = root.windowList.filter(w => w.class === (toplevel.appId ?? ""));
-        return byApp.length === 1 ? byApp[0] : null;
+        // Generic Wayland toplevels (Mango): match by foreign_toplevel_id
+        // or numeric mango id only (no appId/title guessing).
+        const ftId = toplevel.foreign_toplevel_id ?? toplevel.foreignToplevelId ?? toplevel.identifier;
+        if (ftId !== undefined && ftId !== null && ftId !== "") {
+            const hit = root.windowList.find(w => w.foreign_toplevel_id === String(ftId));
+            if (hit) return hit;
+        }
+        const numId = toplevel.mangoId ?? toplevel.id;
+        if (numId !== undefined && numId !== null && /^\d+$/.test(String(numId))) {
+            const hit = root.windowByAddress[String(numId)];
+            if (hit) return hit;
+        }
+        return null;
     }
     function biggestWindowForWorkspace(workspaceId) {
         const wins = root.windowList.filter(w => w.workspace && w.workspace.id == workspaceId);
@@ -276,18 +295,28 @@ Singleton {
         if (m) { dispatchMango("focusid", "", m[1]); return; }
         m = cmd.match(/hl\.dsp\.window\.close\(\{\s*window\s*=\s*"address:([^"]+)"\s*\}/);
         if (m) { dispatchMango("killclient", "", m[1]); return; }
-        m = cmd.match(/hl\.dsp\.window\.move\(\{\s*workspace\s*=\s*(\d+)[^}]*window\s*=\s*"address:([^"]+)"/);
-        if (m) { dispatchMango("tagsilent", m[1], m[2]); return; }
-        m = cmd.match(/hl\.dsp\.window\.move\(\{\s*workspace\s*=\s*(\d+)/);
-        if (m) { dispatchMango("tagsilent", m[1]); return; }
+        m = cmd.match(/hl\.dsp\.window\.move\(\{\s*workspace\s*=\s*(\d+)([^}]*)\}/);
+        if (m) {
+            const addrM = m[2].match(/window\s*=\s*"address:([^"]+)"/);
+            const addr = addrM ? addrM[1] : "";
+            // follow=true -> plain move (tag follows); false/absent -> tagsilent.
+            if (/follow\s*=\s*true/.test(m[2])) dispatchMango("tag", m[1] + ",1", addr);
+            else dispatchMango("tagsilent", m[1], addr);
+            return;
+        }
+        m = cmd.match(/hl\.dsp\.window\.swap\(\{\s*window\s*=\s*"address:([^"]+)"/);
+        if (m) { dispatchMango("exchange_client", "", m[1]); return; }
         if (/hl\.dsp\.window\.pin\(/.test(cmd)) {
             const mm = cmd.match(/window\s*=\s*"address:([^"]+)"/);
             dispatchMango("toggleglobal", "", mm ? mm[1] : ""); return;
         }
-        if (/hl\.dsp\.workspace\.toggle_special/.test(cmd)) { dispatchMango("toggle_special_tag", ""); return; }
-        if (/hl\.dsp\.window\.move\(\{\s*x\s*=/.test(cmd)) { console.log("[HyprlandData] pixel move ignored under Mango tiling"); return; }
-        const g = cmd.match(/hl\.dsp\.global\("quickshell:([^"]+)"\)/);
-        if (g) { Quickshell.execDetached(["qs", "-c", "ii", "ipc", "call", g[1].split("Toggle")[0].toLowerCase(), "toggle"]); return; }
+        // toggle_special is bound natively in Keybinds.conf (toggle_special_tag); no translator branch.
+        m = cmd.match(/hl\.dsp\.window\.move\(\{\s*x\s*=\s*"?(-?[\d.]+)"?\s*,\s*y\s*=\s*"?(-?[\d.]+)"?([^}]*)\}/);
+        if (m) {
+            const addrM = m[3].match(/window\s*=\s*"address:([^"]+)"/);
+            dispatchMango("movewin", Math.round(parseFloat(m[1])) + "," + Math.round(parseFloat(m[2])), addrM ? addrM[1] : "");
+            return;
+        }
         console.log("[HyprlandData] untranslated dispatch:", cmd);
     }
 
@@ -317,25 +346,25 @@ Singleton {
     // ── watch (streams) ──────────────────────────────────────────────
     Process {
         id: watchClients; command: ["mmsg", "watch", "all-clients"]
-        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) root._applyClientsJson(line); } }
-        onExited: (code, status) => clientsRestart.restart()
+        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) { root._clientsBackoff = 1000; root._applyClientsJson(line); } } }
+        onExited: (code, status) => root._scheduleWatchRestart(clientsRestart, "_clientsBackoff")
     }
     Process {
         id: watchMonitors; command: ["mmsg", "watch", "all-monitors"]
-        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) root._applyMonitorsJson(line); } }
-        onExited: (code, status) => monitorsRestart.restart()
+        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) { root._monitorsBackoff = 1000; root._applyMonitorsJson(line); } } }
+        onExited: (code, status) => root._scheduleWatchRestart(monitorsRestart, "_monitorsBackoff")
     }
     Process {
         id: watchTags; command: ["mmsg", "watch", "all-tags"]
-        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) root._applyTagsJson(line); } }
-        onExited: (code, status) => tagsRestart.restart()
+        stdout: SplitParser { splitMarker: "\n"; onRead: (line) => { if (line.trim().length > 0) { root._tagsBackoff = 1000; root._applyTagsJson(line); } } }
+        onExited: (code, status) => root._scheduleWatchRestart(tagsRestart, "_tagsBackoff")
     }
     Timer { id: clientsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchClients.running = true; } }
     Timer { id: monitorsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchMonitors.running = true; } }
     Timer { id: tagsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchTags.running = true; } }
 
-    // Layers have no watch stream upstream; poll occasionally.
-    Timer { interval: 3000; running: true; repeat: true; onTriggered: root.updateLayers() }
+    // Layers have no watch stream upstream (ipc.c watch list); minimal poll, mango only.
+    Timer { interval: 3000; running: root._isMango(); repeat: true; onTriggered: root.updateLayers() }
 
     Component.onCompleted: {
         if (!_isMango()) return;

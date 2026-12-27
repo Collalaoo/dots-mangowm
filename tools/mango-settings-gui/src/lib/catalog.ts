@@ -2589,5 +2589,151 @@ export const OPTIONS: Opt[] = [
       "vertical",
       "horizontal"
     ]
+  },
+  {
+    "key": "animation_curve_overview",
+    "kind": "curve",
+    "default": "0.46,1,0.29,0.99",
+    "label": "Overview Animation Curve",
+    "description": "Bezier curve for overview animation (cubic-bezier x1,y1,x2,y2). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "overview curve"
+  },
+  {
+    "key": "animation_duration_workspace_overview_open",
+    "kind": "int",
+    "default": "260",
+    "label": "Workspace Overview Open Duration",
+    "description": "Workspace overview open animation duration (ms). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov open duration",
+    "min": 1,
+    "max": 50000
+  },
+  {
+    "key": "animation_duration_workspace_overview_close",
+    "kind": "int",
+    "default": "260",
+    "label": "Workspace Overview Close Duration",
+    "description": "Workspace overview close animation duration (ms). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov close duration",
+    "min": 1,
+    "max": 50000
+  },
+  {
+    "key": "animation_duration_workspace_overview_move",
+    "kind": "int",
+    "default": "382",
+    "label": "Workspace Overview Move Duration",
+    "description": "Workspace overview move animation duration (ms). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov move duration",
+    "min": 1,
+    "max": 50000
+  },
+  {
+    "key": "workspace_overview_drag_threshold",
+    "kind": "int",
+    "default": "5",
+    "label": "Workspace Overview Drag Threshold",
+    "description": "Drag distance (px) before a workspace overview drag starts. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov drag threshold",
+    "min": 0,
+    "max": 1000
+  },
+  {
+    "key": "workspace_overview_scroll_ratio",
+    "kind": "float",
+    "default": "0.8",
+    "label": "Workspace Overview Scroll Ratio",
+    "description": "Workspace overview scroll ratio. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov scroll ratio",
+    "min": 0.1,
+    "max": 1
+  },
+  {
+    "key": "workspace_overview_drag_scroll_speed",
+    "kind": "float",
+    "default": "1.5",
+    "label": "Workspace Overview Drag Scroll Speed",
+    "description": "Workspace overview edge drag-scroll speed. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov drag scroll speed",
+    "min": 0.1,
+    "max": 10
+  },
+  {
+    "key": "workspace_overview_scroll_decel_start_interval",
+    "kind": "int",
+    "default": "50",
+    "label": "Workspace Overview Scroll Decel Start Interval",
+    "description": "Workspace overview scroll deceleration start interval (ms). mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov decel interval",
+    "min": 1,
+    "max": 1000
+  },
+  {
+    "key": "workspace_overview_scroll_decel_gain",
+    "kind": "float",
+    "default": "0.5",
+    "label": "Workspace Overview Scroll Decel Gain",
+    "description": "Workspace overview scroll deceleration gain. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov decel gain",
+    "min": 0,
+    "max": 1
+  },
+  {
+    "key": "workspace_overview_focused_dim_opacity",
+    "kind": "float",
+    "default": "0",
+    "label": "Workspace Overview Focused Dim Opacity",
+    "description": "Dim opacity for the focused window in the workspace overview. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov focused dim",
+    "min": 0,
+    "max": 1
+  },
+  {
+    "key": "workspace_overview_unfocused_dim_opacity",
+    "kind": "float",
+    "default": "0.2",
+    "label": "Workspace Overview Unfocused Dim Opacity",
+    "description": "Dim opacity for unfocused windows in the workspace overview. mango >= 0.19 only.",
+    "category": "layout",
+    "aliases": "wsov unfocused dim",
+    "min": 0,
+    "max": 1
+  },
+  {
+    "key": "animation_curve_workspace_overview_open",
+    "kind": "curve",
+    "default": "0.33,1,0.67,1",
+    "label": "Workspace Overview Open Curve",
+    "description": "Bezier curve for workspace overview open animation (cubic-bezier x1,y1,x2,y2). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov open curve"
+  },
+  {
+    "key": "animation_curve_workspace_overview_close",
+    "kind": "curve",
+    "default": "0.33,1,0.67,1",
+    "label": "Workspace Overview Close Curve",
+    "description": "Bezier curve for workspace overview close animation (cubic-bezier x1,y1,x2,y2). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov close curve"
+  },
+  {
+    "key": "animation_curve_workspace_overview_move",
+    "kind": "curve",
+    "default": "0.26,0.99,0.26,1",
+    "label": "Workspace Overview Move Curve",
+    "description": "Bezier curve for workspace overview move animation (cubic-bezier x1,y1,x2,y2). mango >= 0.19 only.",
+    "category": "animation",
+    "aliases": "wsov move curve"
   }
 ];
