@@ -12,7 +12,7 @@ import qs.modules.waffle.looks
 Scope {
     id: root
 
-    property var focusedScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitorName)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitorName)
     property string currentIndicator: "volume"
     property var indicators: [
         {

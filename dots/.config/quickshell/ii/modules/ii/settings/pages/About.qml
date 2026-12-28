@@ -18,6 +18,24 @@ ContentPage {
 
     function runUpdateDots() { DotsUpdater.runUpdateDots() }
 
+    function openMangoSettingsGui() {
+        if (!mangoSettingsProc.running)
+            mangoSettingsProc.running = true;
+    }
+
+    Process {
+        id: mangoSettingsProc
+        running: false
+        command: ["bash", "-c", `curl -fsS --max-time 1 http://127.0.0.1:8787/api/status >/dev/null 2>&1 || { if [ -x "$HOME/.dotfiles/tools/mango-settings-gui/bridge/target/release/mango-settings-bridge" ] && [ -f "$HOME/.dotfiles/tools/mango-settings-gui/dist/index.html" ]; then setsid "$HOME/.dotfiles/tools/mango-settings-gui/bridge/target/release/mango-settings-bridge" --port 8787 --dist "$HOME/.dotfiles/tools/mango-settings-gui/dist" >/dev/null 2>&1 </dev/null & disown; fi; for i in $(seq 20); do curl -fsS --max-time 1 http://127.0.0.1:8787/api/status >/dev/null 2>&1 && exit 0; sleep 0.1; done; exit 1; }`]
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 0) {
+                Qt.openUrlExternally("http://127.0.0.1:8787/");
+            } else {
+                Quickshell.execDetached(["notify-send", "MangoWM Settings GUI", "Build it first: cd tools/mango-settings-gui && npm install && npm run build && cd bridge && cargo build --release", "-a", "Shell"]);
+            }
+        }
+    }
+
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 156 
@@ -102,6 +120,27 @@ ContentPage {
             RowLayout {
                 Layout.alignment: Qt.AlignBottom | Qt.AlignRight
                 spacing: 8
+                RippleButton {
+                    id: mangoSettingsButton
+                    visible: WM.compositor === "mango"
+                    buttonText: Translation.tr("MangoWM Settings GUI")
+                    buttonRadius: Appearance.rounding.full
+                    colBackground: Appearance.colors.colPrimaryContainer
+                    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
+                    Layout.preferredHeight: 44
+                    downAction: () => openMangoSettingsGui()
+                    contentItem: StyledText {
+                        text: parent.buttonText
+                        horizontalAlignment: Text.AlignHCenter
+                        leftPadding: 10
+                        rightPadding: 10
+                    }
+
+                    StyledToolTip {
+                        alternativeVisibleCondition: mangoSettingsButton.hovered
+                        text: Translation.tr("Opens the local MangoWM Settings web UI; starts the settings bridge in the background if it is not already running.")
+                    }
+                }
                 RippleButton {
                     buttonText: Translation.tr("Update Dots")
                     buttonRadius: Appearance.rounding.full

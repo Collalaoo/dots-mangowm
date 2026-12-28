@@ -16,7 +16,7 @@ Scope {
     PanelWindow {
         id: panelWindow
         property string searchingText: ""
-        readonly property var monitor: HyprlandData.monitorFor(panelWindow.screen)
+        readonly property var monitor: MangoData.monitorFor(panelWindow.screen)
         readonly property bool barCenterOnly: Config.options.bar.layouts.leftLayout.length === 0
             && Config.options.bar.layouts.rightLayout.length === 0
             && !Config.options.bar.vertical
@@ -25,7 +25,7 @@ Scope {
             && Config.options.bar.centerOnlyReserveFrame
             && !Config.options.bar.bottom
             && !Config.options.bar.autoHide.enable
-        property bool monitorIsFocused: (HyprlandData.focusedMonitor?.id == monitor?.id)
+        property bool monitorIsFocused: (MangoData.focusedMonitor?.id == monitor?.id)
         visible: GlobalStates.overviewOpen
 
         WlrLayershell.namespace: "quickshell:overview"

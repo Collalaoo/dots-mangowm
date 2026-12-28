@@ -24,7 +24,7 @@ Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) 
 | Component | Status |
 |-----------|--------|
 | **MangoWM config** (`config.conf` sourcing `General.conf`/`Keybinds.conf`, flat keys) | ✅ Current MangoWM format |
-| **Quickshell shell** (bar, sidebars, lock, background, notifications, media, overview, dock, settings dashboard, …) | ✅ Runs on `mmsg` JSON IPC (`get`/`watch`/`dispatch`) via `MangoBackend` + Mango-backed `HyprlandData`/`HyprlandConfig`/`HyprlandOptions`/`HyprlandXkb`/`HyprlandKeybinds` services |
+| **Quickshell shell** (bar, sidebars, lock, background, notifications, media, overview, dock, settings dashboard, …) | ✅ Runs on `mmsg` JSON IPC (`get`/`watch`/`dispatch`) via `MangoBackend` + Mango-backed `MangoData`/`MangoConfig`/`MangoOptions`/`MangoXkb`/`MangoKeybinds` services |
 | **Material You colors** (matugen) | ✅ Unchanged |
 | **App configs** (kitty, foot, fuzzel, mpv, gtk, fish) | ✅ Unchanged |
 | **Tiling layout switcher** | ✅ `LayoutSwitcher` widget (`mmsg dispatch setlayout,…`) |
@@ -75,7 +75,7 @@ or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
 
 ## MangoWM notes / known limits
 
-- Hyprland-style settings keys are translated to flat MangoWM keys (`HyprlandConfig.keyMap`); keys with no MangoWM equivalent (e.g. `decoration:screen_shader`) are dropped instead of written.
+- Hyprland-style settings keys are translated to flat MangoWM keys (`MangoConfig.keyMap`); keys with no MangoWM equivalent (e.g. `decoration:screen_shader`) are dropped instead of written.
 - Hyprland global-shortcut toggles are triggered from `Keybinds.conf` via `qs -c ii ipc call …`. Release/hold-style shortcuts (hold Super for workspace numbers, Super-release search) have no MangoWM equivalent and are not bound.
 - `HyprlandFocusGrab` dismissal only works on Hyprland; under MangoWM panels close via their own toggles/Esc handlers.
 - Night light uses `wlsunset` (`hyprctl hyprsunset` IPC is Hyprland-only).

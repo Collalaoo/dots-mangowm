@@ -10,7 +10,6 @@ Singleton {
     signal gammaChangeAttempt()
 
     readonly property real gammaLowerLimit: 25
-    readonly property bool usesWlsunset: WM.compositor !== "hyprland" // mango/niri use wlsunset; hyprsunset IPC is Hyprland-only
 
     property string from: Config.options?.light?.night?.from ?? "19:00"
     property string to: Config.options?.light?.night?.to ?? "06:30"
@@ -81,35 +80,34 @@ Singleton {
         }
     }
 
-    function startHyprsunset() {
-        if (root.usesWlsunset) return;
+    function startHyprlandSunset() {
         Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
     }
 
     function load() {
-        if (root.usesWlsunset) {
-            root.disableTemperature();
+        if (WM.compositor === "hyprland") {
+            Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset & disown; sleep 0.3; hyprctl hyprsunset identity`]);
+            root.temperatureActive = false;
             return;
         }
-        Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset & disown; sleep 0.3; hyprctl hyprsunset identity`]);
-        root.temperatureActive = false;
+        root.disableTemperature();
     }
 
     function enableTemperature() {
-        if (root.usesWlsunset) {
-            root.startWlsunset(root.colorTemperature);
-        } else {
-            root.startHyprsunset();
+        if (WM.compositor === "hyprland") {
+            root.startHyprlandSunset();
             Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
+        } else {
+            root.startWlsunset(root.colorTemperature);
         }
         root.temperatureActive = true;
     }
 
     function disableTemperature() {
-        if (root.usesWlsunset) {
-            root.stopWlsunset();
-        } else {
+        if (WM.compositor === "hyprland") {
             Quickshell.execDetached(["hyprctl", "hyprsunset", "identity"]);
+        } else {
+            root.stopWlsunset();
         }
         root.temperatureActive = false;
     }
@@ -118,10 +116,10 @@ Singleton {
         root.gamma = Math.max(root.gammaLowerLimit, Math.min(100, gamma));
         root.gammaChangeAttempt();
 
-        if (root.usesWlsunset) {
+        if (WM.compositor !== "hyprland") {
             return;
         }
-        root.startHyprsunset();
+        root.startHyprlandSunset();
         Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset gamma ${root.gamma}`]);
     }
 
@@ -137,10 +135,10 @@ Singleton {
     }
 
     function fetchState() {
-        if (root.usesWlsunset) {
-            wlsunsetFetchProc.running = true;
-        } else {
+        if (WM.compositor === "hyprland") {
             fetchProc.running = true;
+        } else {
+            wlsunsetFetchProc.running = true;
         }
     }
 
@@ -191,10 +189,10 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            if (root.usesWlsunset) {
-                root.startWlsunset(Config.options.light.night.colorTemperature);
-            } else {
+            if (WM.compositor === "hyprland") {
                 Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
+            } else {
+                root.startWlsunset(Config.options.light.night.colorTemperature);
             }
         }
     }

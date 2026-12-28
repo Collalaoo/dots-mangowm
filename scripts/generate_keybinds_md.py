@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate KEYBINDS.md from dots/.config/mango/Keybinds.conf.
 
-Parser mirrors services/HyprlandKeybinds.qml (bind + mousebind/axisbind/
+Parser mirrors services/MangoKeybinds.qml (bind + mousebind/axisbind/
 gesturebind) so the doc stays in sync with what the shell
 cheatsheet/launcher see. Source of truth is Keybinds.conf.
 """
@@ -135,7 +135,7 @@ def render(conf_rel: str, conf_abs: str) -> str:
     out.append("# Keybinds (mango)")
     out.append("")
     out.append(
-        f"Generated from `{conf_rel}` with the same parser shape as the shell cheatsheet (`services/HyprlandKeybinds.qml`)."
+        f"Generated from `{conf_rel}` with the same parser shape as the shell cheatsheet (`services/MangoKeybinds.qml`)."
     )
     out.append(
         "Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of truth remains `Keybinds.conf` itself."

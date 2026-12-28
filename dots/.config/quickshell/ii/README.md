@@ -60,48 +60,14 @@ Share your whole desktop with one button, or try someone else's in a click.
 ## ⚡ Installation
 
 > [!NOTE]
-> This fork manages its own configuration folder independently — it does **not** overwrite or modify any existing setup. However, it does require [illogical-impulse](https://github.com/end-4/dots-hyprland) to be installed and running.
+> Standalone bootstrap for MangoWM/ii — it manages its own config folder and does not overwrite an existing setup.
 
-```bash
-cd ~/.config/quickshell/
-git clone https://github.com/pctrade/end4-pC.git
-killall qs 2>/dev/null; qs -c end4-pC > /dev/null 2>&1 & disown
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
 ```
+or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
 
-### 🔧 Set as your default shell (optional)
-
-If you like it and want it to load by default instead of `ii`, edit:
-
-```bash
-~/.config/hypr/hyprland/variables.lua
-```
-
-And change this line:
-
-```lua
-hl.env("qsConfig", "ii")
-```
-
-to:
-
-```lua
-hl.env("qsConfig", "end4-pC")
-```
-
-> [!TIP]
-> After saving, restart Hyprland or run `hyprctl reload` to apply the change.
-
----
-
-### ⚙️ Settings keybind
-
-To open the settings panel, add this to your Hyprland config:
-
-```lua
-hl.bind("SUPER + escape", hl.dsp.global("quickshell:settingsToggle"), {description = "Toggle settings"})
-```
-
-> **Note:** Settings is an overlay panel, not a regular window — `Super + Q` won't close it. Use the same keybind to toggle it or press `Escape`.
+Then run `qs -c ii`.
 
 ---
 

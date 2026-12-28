@@ -50,7 +50,7 @@ Singleton {
     Process {
         id: getLayoutProc
         command: ["cat", root.baseLayoutFilePath]
-        onExited: (code, status) => { if (code !== 0) console.log("[HyprlandXkb] cat", root.baseLayoutFilePath, "failed:", code); }
+        onExited: (code, status) => { if (code !== 0) console.log("[MangoXkb] cat", root.baseLayoutFilePath, "failed:", code); }
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
@@ -75,7 +75,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try { const j = JSON.parse(text); if (j && j.layout) root._applyLayout(j.layout); }
-                catch (e) { console.log("[HyprlandXkb] parse:", e); }
+                catch (e) { console.log("[MangoXkb] parse:", e); }
             }
         }
     }
@@ -98,8 +98,8 @@ Singleton {
     // layoutCodes seed: xkb_rules_layout from the Mango config.
     Process {
         id: fetchConfiguredLayouts
-        command: ["python3", HyprlandConfig.configuratorScriptPath, "--dump",
-                  HyprlandConfig.generalPath, HyprlandConfig.overridesPath]
+        command: ["python3", MangoConfig.configuratorScriptPath, "--dump",
+                  MangoConfig.generalPath, MangoConfig.overridesPath]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

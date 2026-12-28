@@ -159,15 +159,15 @@ Scope {
         Scope {
             id: monitorScope
             required property var modelData
-            property var monitor: HyprlandData.monitorFor(modelData)
+            property var monitor: MangoData.monitorFor(modelData)
 
             // Hide when fullscreen
-            property list<var> workspacesForMonitor: HyprlandData.workspaces.filter(workspace => workspace.monitor == monitor.name)
+            property list<var> workspacesForMonitor: MangoData.workspaces.filter(workspace => workspace.monitor == monitor.name)
             property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => workspace.hasfullscreen && workspace.active)[0]
             property bool fullscreen: activeWorkspaceWithFullscreen != undefined
             // A special workspace open on top of the fullscreen window should bring corners back,
             // same reasoning as the bar's layer fix: fullscreen only buries them when nothing else is above it.
-            property var thisMonitorData: HyprlandData.monitors.find(m => m.name === monitor.name)
+            property var thisMonitorData: MangoData.monitors.find(m => m.name === monitor.name)
             property bool specialOpen: (thisMonitorData?.specialWorkspace?.name ?? "") !== ""
 
             CornerPanelWindow {

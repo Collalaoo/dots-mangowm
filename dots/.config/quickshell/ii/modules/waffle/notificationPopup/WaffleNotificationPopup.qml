@@ -15,7 +15,7 @@ Scope {
     PanelWindow {
         id: root
         visible: (Notifications.popupList.length > 0) && !GlobalStates.screenLocked
-        screen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitorName) ?? null
+        screen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitorName) ?? null
 
         WlrLayershell.namespace: "quickshell:notificationPopup"
         WlrLayershell.layer: WlrLayer.Overlay

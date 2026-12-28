@@ -124,7 +124,7 @@ Item {
             }
         }
         Loader {
-            source: "HyprlandXkbIndicator.qml"
+            source: "MangoXkbIndicator.qml"
             onLoaded: item.color = root.iconColor
         }
         MaterialSymbol {

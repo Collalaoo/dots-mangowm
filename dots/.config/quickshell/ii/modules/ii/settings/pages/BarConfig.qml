@@ -108,7 +108,7 @@ ContentPage {
         ContentSection {
             icon: "monitor"
             shape: MaterialShape.Shape.ClamShell
-            visible: HyprlandData.monitors.length > 1
+            visible: MangoData.monitors.length > 1
             title: Translation.tr("Screens")
             ContentSubsection {
                 title: Translation.tr("Show bar on")
@@ -147,12 +147,12 @@ ContentPage {
                     }
 
                     Repeater {
-                        model: HyprlandData.monitors
+                        model: MangoData.monitors
                         delegate: Rectangle {
                             id: monitorRow
                             required property var modelData
                             required property int index
-                            readonly property bool isLast: index === HyprlandData.monitors.length - 1
+                            readonly property bool isLast: index === MangoData.monitors.length - 1
 
                             Layout.fillWidth: true
                             implicitHeight: switchItem.implicitHeight + 16 + 8
@@ -168,7 +168,7 @@ ContentPage {
                                 buttonIcon: "monitor"
                                 text: monitorRow.modelData.name
                                 onCheckedChanged: {
-                                    const allNames = HyprlandData.monitors.map(m => m.name)
+                                    const allNames = MangoData.monitors.map(m => m.name)
                                     let list = Config.options.bar.screenList.length === 0 ? allNames.slice() : Config.options.bar.screenList.slice()
                                     if (checked) {
                                         if (!list.includes(monitorRow.modelData.name)) list.push(monitorRow.modelData.name)

@@ -6,14 +6,14 @@ ConfigTextArea {
 
     required property string optionKey
     property string fallback: ""
-    readonly property string current: String(HyprlandOptions.get(root.optionKey, root.fallback))
+    readonly property string current: String(MangoOptions.get(root.optionKey, root.fallback))
 
     onCurrentChanged: if (!root.textArea.activeFocus && root.value !== root.current) root.value = root.current
     Component.onCompleted: root.value = root.current
 
     function commit() {
         commitTimer.stop()
-        if (root.value !== root.current) HyprlandOptions.apply(root.optionKey, root.value)
+        if (root.value !== root.current) MangoOptions.apply(root.optionKey, root.value)
     }
 
     onValueChanged: if (root.textArea.activeFocus) commitTimer.restart()

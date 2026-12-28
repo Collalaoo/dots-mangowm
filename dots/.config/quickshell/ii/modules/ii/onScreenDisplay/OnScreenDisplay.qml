@@ -11,7 +11,7 @@ import Quickshell.Wayland
 Scope {
     id: root
     property string protectionMessage: ""
-    property var focusedScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitor?.name)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitor?.name)
 
     property string currentIndicator: "volume"
     onCurrentIndicatorChanged: GlobalStates.osdIndicatorType = currentIndicator
@@ -60,7 +60,7 @@ Scope {
     }
 
     Connections {
-        target: Hyprsunset
+        target: Wlsunset
         function onGammaChangeAttempt() {
             root.protectionMessage = "";
             root.currentIndicator = "gamma";

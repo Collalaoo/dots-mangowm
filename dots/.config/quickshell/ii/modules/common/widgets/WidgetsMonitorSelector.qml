@@ -11,7 +11,7 @@ Flow {
 
     SelectionGroupButton {
         leftmost: true
-        rightmost: HyprlandData.monitors.length === 0
+        rightmost: MangoData.monitors.length === 0
         buttonIcon: "tv_displays"
         buttonText: Translation.tr("All")
         toggled: root.configEntry.screenList.length === 0
@@ -19,17 +19,17 @@ Flow {
     }
 
     Repeater {
-        model: HyprlandData.monitors
+        model: MangoData.monitors
         delegate: SelectionGroupButton {
             required property var modelData
             required property int index
             leftmost: false
-            rightmost: index === HyprlandData.monitors.length - 1
+            rightmost: index === MangoData.monitors.length - 1
             buttonIcon: "monitor"
             buttonText: modelData.name
             toggled: root.configEntry.screenList.includes(modelData.name)
             onClicked: {
-                const allNames = Array.from({length: HyprlandData.monitors.length}, (_, i) => HyprlandData.monitors[i].name)
+                const allNames = Array.from({length: MangoData.monitors.length}, (_, i) => MangoData.monitors[i].name)
                 let list = root.configEntry.screenList.length === 0 ? allNames.slice() : root.configEntry.screenList.slice()
                 if (toggled) list = list.filter(s => s !== modelData.name)
                 else list.push(modelData.name)

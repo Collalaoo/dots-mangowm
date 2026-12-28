@@ -27,7 +27,7 @@ Item {
             flow: Flow.TopToBottom
             spacing: 10
             Repeater {
-                model: [...HyprlandKeybinds.keybindCategories, ""]
+                model: [...MangoKeybinds.keybindCategories, ""]
                 delegate: CheatsheetKeybindsCategory {
                     required property var modelData
                     categoryName: modelData

@@ -14,7 +14,7 @@ Scope {
 
     property string focusedScreenName: WM.compositor === "niri"
         ? (NiriBackend.focusedMonitor?.name ?? "")
-        : (HyprlandData.focusedMonitor?.name ?? "")
+        : (MangoData.focusedMonitor?.name ?? "")
 
     property var focusedScreen: Quickshell.screens.find(s => s.name === root.focusedScreenName)
         ?? Quickshell.screens[0]

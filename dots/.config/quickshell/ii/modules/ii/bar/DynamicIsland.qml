@@ -227,7 +227,7 @@ Item {
             case "battery":   return root.batteryIcon()
             case "osd":
                 switch (GlobalStates.osdIndicatorType) {
-                    case "brightness": return Hyprsunset.temperatureActive ? "routine" : "light_mode"
+                    case "brightness": return Wlsunset.temperatureActive ? "routine" : "light_mode"
                     case "gamma":      return "wb_twilight"
                     default:           return "volume_up"
                 }

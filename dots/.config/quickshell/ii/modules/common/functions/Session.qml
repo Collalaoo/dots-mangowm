@@ -7,7 +7,7 @@ Singleton {
     id: root
 
     function closeAllWindows() {
-        HyprlandData.windowList.map(w => w.pid).forEach(pid => {
+        MangoData.windowList.map(w => w.pid).forEach(pid => {
             if (pid > 0) Quickshell.execDetached(["kill", pid]);
         });
     }

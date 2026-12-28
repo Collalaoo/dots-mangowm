@@ -17,7 +17,7 @@ WMouseAreaButton {
     property bool newWorkspace: false
     property bool droppable: false
 
-    readonly property bool isActiveWorkspace: HyprlandData.activeWorkspace?.id === root.workspace
+    readonly property bool isActiveWorkspace: MangoData.activeWorkspace?.id === root.workspace
     readonly property real screenWidth: QsWindow.window?.width ?? 0
     readonly property real screenHeight: QsWindow.window?.height ?? 0
     readonly property real screenAspectRatio: screenWidth / screenHeight
@@ -89,11 +89,11 @@ WMouseAreaButton {
 
                     Repeater {
                         model: ScriptModel {
-                            values: HyprlandData.toplevelsForWorkspace(root.workspace)
+                            values: MangoData.toplevelsForWorkspace(root.workspace)
                         }
                         delegate: ScreencopyView {
                             required property var modelData
-                            readonly property var hyprlandWindowData: HyprlandData.clientForToplevel(modelData)
+                            readonly property var hyprlandWindowData: MangoData.clientForToplevel(modelData)
                             captureSource: modelData
                             live: true
                             width: hyprlandWindowData?.size[0] * root.windowScale

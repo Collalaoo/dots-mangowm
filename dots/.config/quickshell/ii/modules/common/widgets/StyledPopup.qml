@@ -101,7 +101,7 @@ LazyLoader {
         readonly property Item groupBox: root.group ? root.group.box : root.hoverTarget
         readonly property var barWin: root.hoverTarget?.QsWindow?.window ?? null
         readonly property var barLayer: {
-            const levels = HyprlandData.layers[popupWindow.screen.name]?.levels
+            const levels = MangoData.layers[popupWindow.screen.name]?.levels
             if (!levels) return null
             const namespace = root.barVertical ? "quickshell:verticalBar" : "quickshell:bar"
             for (const level in levels) {
@@ -185,7 +185,7 @@ LazyLoader {
             return Math.max(margin, Math.min(base, maxTop))
         }
 
-        Component.onCompleted: HyprlandData.updateLayers()
+        Component.onCompleted: MangoData.updateLayers()
 
         Binding {
             target: root.group

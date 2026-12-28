@@ -10,8 +10,8 @@ NestableObject {
     required property var screen
     readonly property string monitorName: screen?.name ?? ""
 
-    readonly property var hyprMonitor: HyprlandData.monitorFor(screen)
-    readonly property var liveMonitorData: HyprlandData.monitors.find(m => m.name === root.monitorName) ?? hyprMonitor
+    readonly property var hyprMonitor: MangoData.monitorFor(screen)
+    readonly property var liveMonitorData: MangoData.monitors.find(m => m.name === root.monitorName) ?? hyprMonitor
 
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
     readonly property int shownCount: C.Config.options.bar.workspaces.shown
@@ -61,7 +61,7 @@ NestableObject {
 
     function biggestWindowForNumber(number) {
         if (WM.compositor !== "niri")
-            return HyprlandData.biggestWindowForWorkspace(number)
+            return MangoData.biggestWindowForWorkspace(number)
 
         const realId = root._niriRealId(number)
         if (realId === null) return null
@@ -77,14 +77,14 @@ NestableObject {
 
         if (WM.compositor !== "niri") {
             const occupiedWsIds = new Set();
-            const wsVals = (HyprlandData.workspaces || []).filter(ws => ws.monitor === root.monitorName);
+            const wsVals = (MangoData.workspaces || []).filter(ws => ws.monitor === root.monitorName);
             for (let i = 0; i < wsVals.length; i++) {
                 const ws = wsVals[i];
                 if (ws && (ws.windows > 0 || ws.id !== root.activeNumber)) {
                     occupiedWsIds.add(ws.id);
                 }
             }
-            const winList = HyprlandData.windowList || [];
+            const winList = MangoData.windowList || [];
             for (let i = 0; i < winList.length; i++) {
                 const w = winList[i];
                 if (w?.workspace?.id !== undefined) {
@@ -111,7 +111,7 @@ NestableObject {
 
     // Mango/Hyprland data service
     Connections {
-        target: HyprlandData
+        target: MangoData
         enabled: WM.compositor !== "niri"
         function onWorkspacesChanged() { root.updateWorkspaceOccupied(); }
         function onWindowListChanged() { root.updateWorkspaceOccupied(); }

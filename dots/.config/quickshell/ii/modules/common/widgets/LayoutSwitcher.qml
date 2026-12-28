@@ -42,7 +42,7 @@ Item {
     })
 
     function fetchLayout() {
-        const m = HyprlandData.focusedMonitor;
+        const m = MangoData.focusedMonitor;
         if (!m) return;
         const id = root.symbolToName[m.layoutSymbol] ?? m.layout ?? root.currentLayout;
         if (id && id !== root.currentLayout) {
@@ -52,14 +52,14 @@ Item {
     }
 
     Connections {
-        target: HyprlandData
+        target: MangoData
         function onMonitorsChanged() { root.fetchLayout(); }
         function onWorkspacesChanged() { root.fetchLayout(); }
     }
     Component.onCompleted: fetchLayout()
 
     function switchTo(layoutId) {
-        HyprlandData.dispatchMango("setlayout", layoutId);
+        MangoData.dispatchMango("setlayout", layoutId);
         root.currentLayout = layoutId;
         root.layoutChanged(layoutId);
     }

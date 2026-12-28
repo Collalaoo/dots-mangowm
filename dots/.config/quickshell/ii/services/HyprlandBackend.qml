@@ -23,7 +23,7 @@ Scope {
             title: w.title,
             appId: w.class,
             workspaceId: w.workspace?.id ?? -1,
-            focused: w.address === HyprlandData.activeWorkspace?.lastwindow
+            focused: w.address === MangoData.activeWorkspace?.lastwindow
         };
     }
 
@@ -50,7 +50,7 @@ Scope {
     }
 
     function biggestWindowForWorkspace(wsId) {
-        return HyprlandData.biggestWindowForWorkspace(wsId);
+        return MangoData.biggestWindowForWorkspace(wsId);
     }
 
     function fullscreenOnMonitor(monitorName) {
@@ -67,15 +67,15 @@ Scope {
     Component.onCompleted: refresh()
 
     function refresh() {
-        windowList = HyprlandData.windowList.map(normalizeWindow);
-        workspaces = HyprlandData.workspaces;
-        workspaceById = HyprlandData.workspaceById;
-        activeWorkspace = HyprlandData.activeWorkspace;
-        monitors = HyprlandData.monitors;
+        windowList = MangoData.windowList.map(normalizeWindow);
+        workspaces = MangoData.workspaces;
+        workspaceById = MangoData.workspaceById;
+        activeWorkspace = MangoData.activeWorkspace;
+        monitors = MangoData.monitors;
     }
 
     Connections {
-        target: HyprlandData
+        target: MangoData
         function onWindowListChanged() { root.refresh() }
         function onWorkspacesChanged() { root.refresh() }
         function onMonitorsChanged() { root.refresh() }

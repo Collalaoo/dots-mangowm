@@ -10,7 +10,7 @@ import "../"
 
 /**
  * MangoWM monitor config model (same interface as the Hyprland one).
- * Source of truth: HyprlandData.monitors (mmsg get all-monitors).
+ * Source of truth: MangoData.monitors (mmsg get all-monitors).
  * Persists `monitor_rule=name:^<name>$,...` lines to ~/.config/mango/Monitors.conf
  * via mangoconfigurator --set-monitor, applies with `mmsg dispatch reload_config`
  * (plus enable/disable_monitor for the disabled toggle).
@@ -30,7 +30,7 @@ NestableObject {
     Component.onCompleted: refresh()
 
     function refresh() {
-        root.monitors = HyprlandData.monitors.map(m => ({
+        root.monitors = MangoData.monitors.map(m => ({
             name: m.name,
             description: m.name,
             width: m.width,
@@ -59,7 +59,7 @@ NestableObject {
     }
 
     Connections {
-        target: HyprlandData
+        target: MangoData
         function onMonitorsChanged() { root.refresh(); }
     }
 
@@ -101,8 +101,8 @@ NestableObject {
 
     function applyMonitor(m) {
         if (!m || !m.name) return;
-        if (m.disabled) HyprlandData.dispatchMango("disable_monitor", m.name);
-        else HyprlandData.dispatchMango("enable_monitor", m.name);
+        if (m.disabled) MangoData.dispatchMango("disable_monitor", m.name);
+        else MangoData.dispatchMango("enable_monitor", m.name);
         Quickshell.execDetached(["mmsg", "dispatch", "reload_config"]);
     }
 

@@ -20,7 +20,7 @@ Scope {
             GlobalStates.desktopMenuOpen = false
             return
         }
-        const focusedName = HyprlandData.focusedMonitor?.name
+        const focusedName = MangoData.focusedMonitor?.name
         const screen = Quickshell.screens.find(s => s.name === focusedName) ?? Quickshell.screens[0]
         GlobalStates.desktopMenuScreen = screen
         GlobalStates.desktopMenuX = screen.width / 2

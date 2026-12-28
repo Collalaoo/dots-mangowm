@@ -400,7 +400,7 @@ Item {
     onGroupChanged: flick.contentY = 0
 
     Component.onCompleted: {
-        if (WM.compositor === "hyprland") HyprlandOptions.refresh();
+        if (WM.compositor === "hyprland") MangoOptions.refresh();
     }
 
     readonly property int activeSection: {

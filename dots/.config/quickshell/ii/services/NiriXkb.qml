@@ -8,7 +8,7 @@ import qs.services
 
 /**
  * Exposes the active Niri Xkb keyboard layout name and code for indicators.
- * Mirrors HyprlandXkb.qml's shape so widgets can bind to either transparently.
+ * Mirrors MangoXkb.qml's shape so widgets can bind to either transparently.
  */
 Singleton {
     id: root

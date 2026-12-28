@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// MangoWM backend for WM.qml. State comes from HyprlandData (the mmsg JSON
+// MangoWM backend for WM.qml. State comes from MangoData (the mmsg JSON
 // service); actions go through `mmsg dispatch`. Window ids are Mango client
 // ids (decimal strings), workspace ids are tag numbers (1..tag_num).
 Scope {
@@ -17,11 +17,11 @@ Scope {
     property var focusedMonitor: null
 
     function switchWorkspaceRelative(direction) {
-        HyprlandData.dispatchMango(direction === "next" ? "viewtoright" : "viewtoleft", "0");
+        MangoData.dispatchMango(direction === "next" ? "viewtoright" : "viewtoleft", "0");
     }
     function normalizeWindow(w) {
         return {
-            id: String(w.mangoId ?? HyprlandData._idFromAddr(w.address)),
+            id: String(w.mangoId ?? MangoData._idFromAddr(w.address)),
             address: w.address,
             title: w.title ?? "",
             appId: w.class ?? w.appId ?? "",
@@ -33,10 +33,10 @@ Scope {
             monitorName: w.monitorName ?? ""
         };
     }
-    function focusWindow(id) { HyprlandData.dispatchMango("focusid", "", id); }
-    function closeWindow(id) { HyprlandData.dispatchMango("killclient", "", id); }
-    function switchWorkspace(id) { HyprlandData.dispatchMango("view", String(id) + ",0"); }
-    function moveWindowToWorkspace(id, wsId) { HyprlandData.dispatchMango("tagsilent", String(wsId), id); }
+    function focusWindow(id) { MangoData.dispatchMango("focusid", "", id); }
+    function closeWindow(id) { MangoData.dispatchMango("killclient", "", id); }
+    function switchWorkspace(id) { MangoData.dispatchMango("view", String(id) + ",0"); }
+    function moveWindowToWorkspace(id, wsId) { MangoData.dispatchMango("tagsilent", String(wsId), id); }
 
     function monitorFor(screen) {
         if (!screen) return root.focusedMonitor;
@@ -63,17 +63,17 @@ Scope {
     }
 
     function refresh() {
-        windowList = HyprlandData.windowList.map(normalizeWindow);
-        workspaces = HyprlandData.workspaces;
-        workspaceById = HyprlandData.workspaceById;
-        activeWorkspace = HyprlandData.activeWorkspace;
-        monitors = HyprlandData.monitors;
-        focusedMonitor = HyprlandData.focusedMonitor;
+        windowList = MangoData.windowList.map(normalizeWindow);
+        workspaces = MangoData.workspaces;
+        workspaceById = MangoData.workspaceById;
+        activeWorkspace = MangoData.activeWorkspace;
+        monitors = MangoData.monitors;
+        focusedMonitor = MangoData.focusedMonitor;
     }
     Component.onCompleted: refresh()
 
     Connections {
-        target: HyprlandData
+        target: MangoData
         function onWindowListChanged() { root.refresh(); }
         function onWorkspacesChanged() { root.refresh(); }
         function onMonitorsChanged() { root.refresh(); }

@@ -145,9 +145,9 @@ Button {
                             buttonText: Translation.tr("Open file link")
                             onClicked: {
                                 root.showActions = false
-                                HyprlandData.dispatchMango("setoption", "warp_cursor,0")
+                                MangoData.dispatchMango("setoption", "warp_cursor,0")
                                 Qt.openUrlExternally(root.imageData.file_url)
-                                HyprlandData.dispatchMango("setoption", "warp_cursor,1")
+                                MangoData.dispatchMango("setoption", "warp_cursor,1")
                             }
                         }
                         MenuButton {
@@ -158,9 +158,9 @@ Button {
                             enabled: root.imageData.source && root.imageData.source.length > 0
                             onClicked: {
                                 root.showActions = false
-                                HyprlandData.dispatchMango("setoption", "warp_cursor,0")
+                                MangoData.dispatchMango("setoption", "warp_cursor,0")
                                 Qt.openUrlExternally(root.imageData.source)
-                                HyprlandData.dispatchMango("setoption", "warp_cursor,1")
+                                MangoData.dispatchMango("setoption", "warp_cursor,1")
                             }
                         }
                         MenuButton {

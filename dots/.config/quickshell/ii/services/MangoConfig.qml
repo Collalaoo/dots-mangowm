@@ -116,10 +116,10 @@ Singleton {
         for (const hyprKey in entries) {
             const mapped = root.keyMap[hyprKey];
             if (hyprKey === "general:layout") { layouts.push(String(entries[hyprKey])); continue; }
-            if (!mapped) { console.log("[HyprlandConfig] dropped unmapped key:", hyprKey); continue; }
+            if (!mapped) { console.log("[MangoConfig] dropped unmapped key:", hyprKey); continue; }
             for (const pair of mapped) {
                 const v = root._transform(pair[1], entries[hyprKey]);
-                if (!_safe(v)) { console.log("[HyprlandConfig] skipped unsafe value for", pair[0], ":", v); continue; }
+                if (!_safe(v)) { console.log("[MangoConfig] skipped unsafe value for", pair[0], ":", v); continue; }
                 mangoSets[pair[0]] = v;
                 _applyLive(pair[0], v);
             }
@@ -144,7 +144,7 @@ Singleton {
                 continue;
             }
             const mapped = root.keyMap[hyprKey];
-            if (!mapped) { console.log("[HyprlandConfig] dropped unmapped key:", hyprKey); continue; }
+            if (!mapped) { console.log("[MangoConfig] dropped unmapped key:", hyprKey); continue; }
             for (const pair of mapped) rm.push(pair[0]);
         }
         if (rm.length > 0) {
@@ -166,8 +166,8 @@ Singleton {
         if (s > 0) {
             // sleep_toggle_monitor without ':' is a regex matching only the
             // first monitor (monitor.c/bind.c) - dispatch once per monitor.
-            const mons = HyprlandData.monitors ?? [];
-            if (mons.length === 0) console.log("[HyprlandConfig] setIdle: no monitors known, screen-off skipped");
+            const mons = MangoData.monitors ?? [];
+            if (mons.length === 0) console.log("[MangoConfig] setIdle: no monitors known, screen-off skipped");
             for (const mon of mons) {
                 const nm = String(mon.name ?? "").replace(/'/g, "'\\''");
                 if (nm) parts.push(`timeout ${s} 'mmsg dispatch sleep_toggle_monitor,${nm}'`);

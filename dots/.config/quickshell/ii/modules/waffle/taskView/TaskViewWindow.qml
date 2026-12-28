@@ -19,7 +19,7 @@ WMouseAreaButton {
     required property int maxHeight
     required property int maxWidth
 
-    property var hyprlandClient: HyprlandData.clientForToplevel(root.toplevel)
+    property var hyprlandClient: MangoData.clientForToplevel(root.toplevel)
     property string address: hyprlandClient?.address
 
     property string iconName: AppSearch.guessIcon(hyprlandClient?.class)
@@ -61,14 +61,14 @@ WMouseAreaButton {
     }
 
     function closeWindow() {
-        HyprlandData.dispatch(`hl.dsp.window.close({window = "address:${root.hyprlandClient?.address}"})`)
+        MangoData.dispatch(`hl.dsp.window.close({window = "address:${root.hyprlandClient?.address}"})`)
     }
 
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
     onClicked: event => {
         if (event.button === Qt.LeftButton) {
             GlobalStates.overviewOpen = false;
-            HyprlandData.dispatch(`hl.dsp.focus({window = "address:${root.hyprlandClient?.address}"})`)
+            MangoData.dispatch(`hl.dsp.focus({window = "address:${root.hyprlandClient?.address}"})`)
             GlobalStates.overviewOpen = false;
         } else if (event.button === Qt.MiddleButton) {
             root.closeWindow();
@@ -142,7 +142,7 @@ WMouseAreaButton {
             icon.name: isPinned ? "checkmark" : "empty"
             text: Translation.tr("Show this window on all desktops")
             onTriggered: {
-                HyprlandData.dispatch(`hl.dsp.window.pin({window = "address:${root.hyprlandClient?.address}"})`);
+                MangoData.dispatch(`hl.dsp.window.pin({window = "address:${root.hyprlandClient?.address}"})`);
             }
         }
         Action {

@@ -17,7 +17,7 @@ LockScreen {
 
     function occupiedWorkspaceIds() {
         var ids = new Set()
-        var list = HyprlandData.workspaces
+        var list = MangoData.workspaces
         for (var k = 0; k < list.length; ++k) {
             if ((list[k].clients ?? list[k].windows ?? 0) > 0) {
                 ids.add(list[k].id)
@@ -28,7 +28,7 @@ LockScreen {
 
     function nearestEmptyWorkspace(from, taken) {
         var id = Math.max(from, 0) + 1
-        var maxTag = HyprlandData.tagCount || 9
+        var maxTag = MangoData.tagCount || 9
         while (id <= maxTag && taken.has(id)) {
             id++
         }
@@ -36,15 +36,15 @@ LockScreen {
     }
 
     function _focusMonitorAndTag(monName, tagId) {
-        HyprlandData.dispatchMango("focusmon", "name:" + monName);
-        HyprlandData.dispatchMango("view", tagId + ",0");
+        MangoData.dispatchMango("focusmon", "name:" + monName);
+        MangoData.dispatchMango("view", tagId + ",0");
     }
 
     function pushWorkspaces() {
         var currents = {}
         var taken = root.occupiedWorkspaceIds()
         for (var i = 0; i < Quickshell.screens.length; ++i) {
-            var current = HyprlandData.monitorFor(Quickshell.screens[i])?.activeWorkspace?.id
+            var current = MangoData.monitorFor(Quickshell.screens[i])?.activeWorkspace?.id
             if (current == undefined) {
                 return
             }

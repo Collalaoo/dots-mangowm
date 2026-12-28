@@ -37,7 +37,7 @@ Item {
     readonly property bool popup: !fullscreenSurface && !!win && win.anchor !== undefined
 
     readonly property var floatPos: GlassFloating.positions[win?.title ?? ""] ?? null
-    readonly property var floatMonitor: scr ? HyprlandData.monitors.find(m => m.name === scr.name) : null
+    readonly property var floatMonitor: scr ? MangoData.monitors.find(m => m.name === scr.name) : null
     readonly property real floatX: floatPos ? floatPos.x - (floatMonitor?.x ?? 0) : 0
     readonly property real floatY: floatPos ? floatPos.y - (floatMonitor?.y ?? 0) : 0
     readonly property bool wantsFloatTracking: live && floating && !!win?.visible
@@ -72,7 +72,7 @@ Item {
     function layerOffset(w, s, guess) {
         const mon = GlassLayers.layers[s.name]
         if (!mon) return guess
-        const monitor = HyprlandData.monitors.find(m => m.name === s.name)
+        const monitor = MangoData.monitors.find(m => m.name === s.name)
         const ox = monitor?.x ?? 0
         const oy = monitor?.y ?? 0
         let best = null

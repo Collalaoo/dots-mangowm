@@ -13,7 +13,7 @@ import Quickshell.Wayland
 
 Scope {
     id: root
-    property var focusedScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitorName)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitorName)
 
     Loader {
         id: sessionLoader

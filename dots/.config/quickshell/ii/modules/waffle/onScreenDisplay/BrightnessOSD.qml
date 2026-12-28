@@ -5,7 +5,7 @@ import qs.modules.waffle.looks
 
 OSDValue {
     id: root
-    property var focusedScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitorName)
+    property var focusedScreen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitorName)
     property var brightnessMonitor: Brightness.getMonitorForScreen(focusedScreen)
     iconName: "weather-sunny"
     value: brightnessMonitor?.brightness ?? 0

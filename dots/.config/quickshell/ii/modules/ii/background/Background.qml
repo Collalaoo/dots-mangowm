@@ -39,7 +39,7 @@ Variants {
         property string currentShader: "pixelate"
         property string wallpaperAnimation: Config.options.background.wallpaperAnimation ?? "random"
 
-        property list<var> workspacesForMonitor: HyprlandData.workspaces.filter(workspace => workspace.monitor == monitor.name)
+        property list<var> workspacesForMonitor: MangoData.workspaces.filter(workspace => workspace.monitor == monitor.name)
         property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => workspace.hasfullscreen && workspace.active)[0]
         visible: true
 
@@ -47,7 +47,7 @@ Variants {
             && (activeWorkspaceWithFullscreen != undefined)
             && Config?.options.background.hideWhenFullscreen
 
-        property var monitor: HyprlandData.monitorFor(modelData)
+        property var monitor: MangoData.monitorFor(modelData)
 
         property string effectiveWallpaperPath: {
             if (GlobalStates.screenLocked && Config.options.background.lockWall !== "")

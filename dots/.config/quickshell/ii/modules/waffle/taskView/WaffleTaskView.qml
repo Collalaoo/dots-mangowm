@@ -34,8 +34,8 @@ Scope {
             sourceComponent: PanelWindow {
                 id: root
                 property string searchingText: ""
-                readonly property var monitor: HyprlandData.monitorFor(root.screen)
-                property bool monitorIsFocused: (HyprlandData.focusedMonitorName == monitor.name)
+                readonly property var monitor: MangoData.monitorFor(root.screen)
+                property bool monitorIsFocused: (MangoData.focusedMonitorName == monitor.name)
                 screen: panelLoader.modelData
 
                 WlrLayershell.namespace: "quickshell:wTaskView"

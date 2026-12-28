@@ -60,8 +60,8 @@ Rectangle {
     property real padding: 52
     property real spacing: 25
     readonly property list<var> toplevels: ToplevelManager.toplevels.values.filter(t => {
-        const client = HyprlandData.clientForToplevel(t);
-        return client && client.workspace.id === HyprlandData.activeWorkspace?.id;
+        const client = MangoData.clientForToplevel(t);
+        return client && client.workspace.id === MangoData.activeWorkspace?.id;
     })
     readonly property list<var> arrangedToplevels: {
         const maxRowWidth = width - padding * 2;
@@ -76,7 +76,7 @@ Rectangle {
 
             while (j < count) {
                 const toplevel = toplevels[j];
-                const client = HyprlandData.clientForToplevel(toplevel);
+                const client = MangoData.clientForToplevel(toplevel);
                 const scaledSize = WindowLayout.scaleWindow(client, maxWindowWidth, maxWindowHeight);
 
                 if (rowWidth + scaledSize.width <= maxRowWidth || row.length === 0) {
@@ -185,7 +185,7 @@ Rectangle {
                                 } else {
                                     root.draggingWindow = false;
                                     if (root.hoveredWorkspace !== null && root.hoveredWorkspace.workspace !== windowItem.hyprlandClient.workspace.id) {
-                                        HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${root.hoveredWorkspace.workspace}, follow = false, window = "address:${windowItem.hyprlandClient.address}" })`)
+                                        MangoData.dispatch(`hl.dsp.window.move({ workspace = ${root.hoveredWorkspace.workspace}, follow = false, window = "address:${windowItem.hyprlandClient.address}" })`)
                                     } else {
                                         windowItem.openedX = 0;
                                         windowItem.openedY = 0;
@@ -253,11 +253,11 @@ Rectangle {
                 spacing: 4
 
                 function reposition() {
-                    positionViewAtIndex(HyprlandData.activeWorkspace.id - 1, ListView.Contain);
+                    positionViewAtIndex(MangoData.activeWorkspace.id - 1, ListView.Contain);
                 }
 
                 Connections {
-                    target: HyprlandData
+                    target: MangoData
                     function onActiveWorkspaceChanged() {
                         workspaceListView.reposition();
                     }
@@ -265,7 +265,7 @@ Rectangle {
                 model: IndexModel {
                     id: workspaceIndexModel
                     count: {
-                        const maxWorkspaceId = Math.max.apply(null, HyprlandData.workspaces.map(ws => ws.id));
+                        const maxWorkspaceId = Math.max.apply(null, MangoData.workspaces.map(ws => ws.id));
                         return Math.max(maxWorkspaceId, 1) + 1;
                     }
                 }
@@ -291,7 +291,7 @@ Rectangle {
                     onClicked: {
                         GlobalStates.overviewOpen = false;
                         root.closed(); // Close immediately to avoid weird animations
-                        HyprlandData.dispatch(`hl.dsp.focus({workspace = ${workspaceItem.workspace}})`);
+                        MangoData.dispatch(`hl.dsp.focus({workspace = ${workspaceItem.workspace}})`);
                     }
                 }
             }

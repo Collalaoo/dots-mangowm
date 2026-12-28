@@ -37,9 +37,9 @@ WindowDialog {
             iconSize: Appearance.font.pixelSize.larger
             buttonIcon: "check"
             text: Translation.tr("Enable now")
-            checked: Hyprsunset.temperatureActive
+            checked: Wlsunset.temperatureActive
             onCheckedChanged: {
-                Hyprsunset.toggleTemperature(checked)
+                Wlsunset.toggleTemperature(checked)
             }
         }
 
@@ -80,10 +80,10 @@ WindowDialog {
             iconSize: Appearance.font.pixelSize.larger
             buttonIcon: "filter"
             text: Translation.tr("Content adjustment")
-            checked: HyprlandAntiFlashbangShader.enabled
+            checked: MangoAntiFlashbangShader.enabled
             onCheckedChanged: {
-                if (checked) HyprlandAntiFlashbangShader.enable()
-                else HyprlandAntiFlashbangShader.disable()
+                if (checked) MangoAntiFlashbangShader.enable()
+                else MangoAntiFlashbangShader.disable()
             }
             StyledToolTip {
                 text: Translation.tr("<b>Dims screen content</b> as needed.<br><br>Pros: Immediately responsive<br>Cons: Expensive and can hurt color accuracy<br><br><i>Uses a Hyprland screen shader</i>")
@@ -130,9 +130,9 @@ WindowDialog {
         itemVerticalPadding: 16
         bgcolor: Appearance.colors.colSurfaceContainerHigh
         WindowDialogSlider {
-            from: Hyprsunset.gammaLowerLimit / 100
-            value: Hyprsunset.gamma / 100
-            onMoved: Hyprsunset.setGamma(value * 100)
+            from: Wlsunset.gammaLowerLimit / 100
+            value: Wlsunset.gamma / 100
+            onMoved: Wlsunset.setGamma(value * 100)
             tooltipContent: `${Math.round(value * 100)}%`
         }
     }

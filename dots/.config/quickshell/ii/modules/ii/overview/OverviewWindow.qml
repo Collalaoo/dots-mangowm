@@ -13,8 +13,8 @@ import Quickshell.Wayland
 Item { // Window
     id: root
     property var toplevel
-    property var windowAddresses: HyprlandData.addresses
-    property var windowByAddress: HyprlandData.windowByAddress
+    property var windowAddresses: MangoData.addresses
+    property var windowByAddress: MangoData.windowByAddress
     property var windowData
     property var monitorData
     property var scale

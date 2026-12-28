@@ -29,25 +29,25 @@ Singleton {
 
     function increaseBrightness(): void {
         // if gamma is not yet 100, first increase gamma
-        if (Hyprsunset.gamma !== 100) {
-            Hyprsunset.setGamma(Hyprsunset.gamma + 5);
+        if (Wlsunset.gamma !== 100) {
+            Wlsunset.setGamma(Wlsunset.gamma + 5);
             return;
         }
 
-        const focusedName = HyprlandData.focusedMonitor?.name ?? "";
+        const focusedName = MangoData.focusedMonitor?.name ?? "";
         const monitor = monitors.find(m => focusedName === m.screen.name);
         if (monitor)
             monitor.setBrightness(monitor.brightness + 0.05);
     }
 
     function decreaseBrightness(): void {
-        const focusedName = HyprlandData.focusedMonitor?.name ?? "";
+        const focusedName = MangoData.focusedMonitor?.name ?? "";
         const monitor = monitors.find(m => focusedName === m.screen.name);
         if (monitor && monitor.brightness > 0) 
             monitor.setBrightness(monitor.brightness - 0.05);
         // if brightness is 0, then decrease gamma
         else {
-            Hyprsunset.setGamma(Hyprsunset.gamma - 5);
+            Wlsunset.setGamma(Wlsunset.gamma - 5);
         }
     }
 
@@ -202,7 +202,7 @@ Singleton {
             property string screenshotPath: `${root.screenshotDir}/screenshot-${screenName}.png`
             Connections {
                 enabled: Config.options.light.antiFlashbang.enable && Appearance.m3colors.darkmode
-                target: HyprlandData
+                target: MangoData
                 function onWindowListChanged() {
                     screenshotTimer.interval = root.contentSwitchDelay;
                     screenshotTimer.restart();

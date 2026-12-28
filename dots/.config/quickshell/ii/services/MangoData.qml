@@ -280,6 +280,13 @@ Singleton {
     }
     function updateWindowList() { if (_isMango()) { getClients.running = false; getClients.running = true; } }
     function updateLayers() { if (_isMango()) { getLayers.running = false; getLayers.running = true; } }
+    function _scheduleLayersRefresh() {
+        // Layer refresh is on-demand: coalesce bursts of apply events into
+        // one updateLayers() after a short debounce. Skip while a
+        // get all-layers fetch is already running.
+        if (root.getLayers.running) return;
+        layersRefreshDebounce.restart();
+    }
     function updateMonitors() { if (_isMango()) { getMonitors.running = false; getMonitors.running = true; getTags.running = false; getTags.running = true; } }
     function updateWorkspaces() { updateMonitors(); }
     function updateAll() { updateWindowList(); updateMonitors(); updateLayers(); }
@@ -317,25 +324,25 @@ Singleton {
             dispatchMango("movewin", Math.round(parseFloat(m[1])) + "," + Math.round(parseFloat(m[2])), addrM ? addrM[1] : "");
             return;
         }
-        console.log("[HyprlandData] untranslated dispatch:", cmd);
+        console.log("[MangoData] untranslated dispatch:", cmd);
     }
 
     // ── get (one-shot) ───────────────────────────────────────────────
     function _applyClientsJson(text) {
-        try { const j = JSON.parse(text); if (j && j.error) return; root._clients = j.clients ?? []; root._rebuild(); }
-        catch (e) { console.log("[HyprlandData] clients parse:", e); }
+        try { const j = JSON.parse(text); if (j && j.error) return; root._clients = j.clients ?? []; root._rebuild(); root._scheduleLayersRefresh(); }
+        catch (e) { console.log("[MangoData] clients parse:", e); }
     }
     function _applyMonitorsJson(text) {
-        try { const j = JSON.parse(text); if (j && j.error) return; root._monitors = j.monitors ?? []; root._rebuild(); }
-        catch (e) { console.log("[HyprlandData] monitors parse:", e); }
+        try { const j = JSON.parse(text); if (j && j.error) return; root._monitors = j.monitors ?? []; root._rebuild(); root._scheduleLayersRefresh(); }
+        catch (e) { console.log("[MangoData] monitors parse:", e); }
     }
     function _applyTagsJson(text) {
-        try { const j = JSON.parse(text); if (j && j.error) return; root._allTags = j.all_tags ?? j.tags ?? null; root._rebuild(); }
-        catch (e) { console.log("[HyprlandData] tags parse:", e); }
+        try { const j = JSON.parse(text); if (j && j.error) return; root._allTags = j.all_tags ?? j.tags ?? null; root._rebuild(); root._scheduleLayersRefresh(); }
+        catch (e) { console.log("[MangoData] tags parse:", e); }
     }
     function _applyLayersJson(text) {
         try { const j = JSON.parse(text); if (j && j.error) return; root._layersRaw = j.layers ?? []; root._rebuild(); }
-        catch (e) { console.log("[HyprlandData] layers parse:", e); }
+        catch (e) { console.log("[MangoData] layers parse:", e); }
     }
 
     Process { id: getClients; command: ["mmsg", "get", "all-clients"]; stdout: StdioCollector { onStreamFinished: root._applyClientsJson(text) } }
@@ -362,9 +369,34 @@ Singleton {
     Timer { id: clientsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchClients.running = true; } }
     Timer { id: monitorsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchMonitors.running = true; } }
     Timer { id: tagsRestart; interval: 1000; onTriggered: { if (root._isMango()) watchTags.running = true; } }
+    // Coalesces on-demand layer refreshes: one updateLayers() per event burst.
+    Timer {
+        id: layersRefreshDebounce
+        interval: 150
+        onTriggered: {
+            if (!root._isMango() || root.getLayers.running) return;
+            root.updateLayers();
+        }
+    }
+    // covers layer-only changes (no mango watch for all-layers)
+    Timer {
+        id: layersFallbackPoll
+        interval: 3000
+        repeat: true
+        running: root._isMango()
+        onTriggered: {
+            if (!root._isMango() || root.getLayers.running) return;
+            root.updateLayers();
+        }
+    }
 
-    // Layers have no watch stream upstream (ipc.c watch list); minimal poll, mango only.
-    Timer { interval: 3000; running: root._isMango(); repeat: true; onTriggered: root.updateLayers() }
+    // Layers have no watch stream upstream (ipc.c watch list), so they are
+    // refreshed on demand: the _apply*Json handlers schedule a coalesced
+    // updateLayers() via _scheduleLayersRefresh() (short debounce timer),
+    // at startup via updateAll(), and manually by callers.
+    // Layer-only changes (mango layer.c arrange_layers / last_open_surface)
+    // emit no watch for all-layers, so a slow fallback poll also calls
+    // updateLayers().
 
     Component.onCompleted: {
         if (!_isMango()) return;

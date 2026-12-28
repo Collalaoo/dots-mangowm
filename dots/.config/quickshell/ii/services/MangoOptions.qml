@@ -7,10 +7,10 @@ import qs.modules.common.functions
 import qs.services
 
 /**
- * MangoWM counterpart of HyprlandOptions: reads the mapped flat MangoWM
+ * MangoWM counterpart of MangoOptions: reads the mapped flat MangoWM
  * keys from General.conf + Overrides.conf (via mangoconfigurator --dump)
  * and exposes them under their Hyprland-style names. `apply()` routes
- * through HyprlandConfig (persist + `mmsg dispatch setoption`).
+ * through MangoConfig (persist + `mmsg dispatch setoption`).
  */
 Singleton {
     id: root
@@ -69,7 +69,7 @@ Singleton {
         let sent = value;
         if (typeof value === "boolean") sent = value ? 1 : 0;
         else if (value === "") sent = "";
-        HyprlandConfig.set(key, sent);
+        MangoConfig.set(key, sent);
     }
     function refresh() { readProc.running = false; readProc.running = true; }
 
@@ -83,12 +83,12 @@ Singleton {
 
     Process {
         id: readProc
-        command: ["python3", HyprlandConfig.configuratorScriptPath, "--dump",
-                  HyprlandConfig.generalPath, HyprlandConfig.overridesPath]
+        command: ["python3", MangoConfig.configuratorScriptPath, "--dump",
+                  MangoConfig.generalPath, MangoConfig.overridesPath]
         stdout: StdioCollector {
             onStreamFinished: {
                 let flat = {};
-                try { flat = JSON.parse(text); } catch (e) { console.log("[HyprlandOptions] dump parse:", e); }
+                try { flat = JSON.parse(text); } catch (e) { console.log("[MangoOptions] dump parse:", e); }
                 const next = {};
                 for (const hyprKey in root.reverseMap) {
                     const mk = root.reverseMap[hyprKey];

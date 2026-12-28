@@ -6,18 +6,18 @@ import qs.modules.common.functions
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.modules.common.models.hyprland
+import qs.modules.common.models.mango
 
 ContentPage {
     id: page
     forceWidth: true
 
     Component.onCompleted: {
-        HyprlandOptions.refresh()
+        MangoOptions.refresh()
         const h = Config.options.hyprland
         // One setMany for everything: separate calls would be separate
         // processes racing to rewrite the same overrides file.
-        HyprlandConfig.setMany(Object.assign({
+        MangoConfig.setMany(Object.assign({
             "decoration:rounding":                  h.decoration.rounding,
             "decoration:blur:enabled":              h.decoration.blur.enabled ? 1 : 0,
             "decoration:blur:size":                 h.decoration.blur.size,
@@ -39,7 +39,7 @@ ContentPage {
             "input:touchpad:clickfinger_behavior":  h.input.touchpad.clickfingerBehavior ? 1 : 0,
             "input:touchpad:scroll_factor":         h.input.touchpad.scrollFactor,
             "misc:focus_on_activate":               h.misc.focusOnActivate ? 1 : 0
-        }, HyprlandConfig.borderColorEntries()))
+        }, MangoConfig.borderColorEntries()))
     }
     MonitorConfigOption { id: monitorConfig }
 
@@ -345,7 +345,7 @@ ContentPage {
                     currentValue: Config.options.hyprland.general.layout
                     onSelected: newValue => {
                         Config.options.hyprland.general.layout = newValue
-                        HyprlandConfig.set("general:layout", newValue)
+                        MangoConfig.set("general:layout", newValue)
                     }
                     options: [
                         { displayName: Translation.tr("Dwindle"),   icon: "browse",             value: "dwindle"   },
@@ -361,17 +361,17 @@ ContentPage {
                 title: Translation.tr("Dwindle")
 
                 GroupedList {
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "dwindle:preserve_split"
                         buttonIcon: "call_split"
                         text: Translation.tr("Preserve split direction")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "dwindle:smart_split"
                         buttonIcon: "smart_toy"
                         text: Translation.tr("Smart split (follow the cursor)")
                     }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "dwindle:force_split"
                         icon: "splitscreen"
                         text: Translation.tr("Force split side")
@@ -382,7 +382,7 @@ ContentPage {
                             { displayName: Translation.tr("Right / bottom"), icon: "align_horizontal_right", value: 2 }
                         ]
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "dwindle:default_split_ratio"
                         icon: "percent"
                         text: Translation.tr("Default split ratio")
@@ -398,7 +398,7 @@ ContentPage {
                 title: Translation.tr("Master")
 
                 GroupedList {
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "master:new_status"
                         icon: "add_box"
                         text: Translation.tr("New windows become")
@@ -409,7 +409,7 @@ ContentPage {
                             { displayName: Translation.tr("Inherit"), icon: "content_copy", value: "inherit" }
                         ]
                     }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "master:orientation"
                         icon: "screen_rotation"
                         text: Translation.tr("Master position")
@@ -422,7 +422,7 @@ ContentPage {
                             { displayName: Translation.tr("Center"), icon: "align_horizontal_center", value: "center" }
                         ]
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "master:mfact"
                         icon: "aspect_ratio"
                         text: Translation.tr("Master size")
@@ -458,7 +458,7 @@ ContentPage {
                             repeat: false
                             onTriggered: {
                                 Config.options.hyprland.input.kbLayout = kbLayoutField.value
-                                HyprlandConfig.set("input:kb_layout", kbLayoutField.value)
+                                MangoConfig.set("input:kb_layout", kbLayoutField.value)
                             }
                         }
                     }
@@ -469,7 +469,7 @@ ContentPage {
                         onCheckedChanged: {
                             if (checked === Config.options.hyprland.input.numlock) return
                             Config.options.hyprland.input.numlock = checked
-                            HyprlandConfig.set("input:numlock_by_default", checked ? 1 : 0)
+                            MangoConfig.set("input:numlock_by_default", checked ? 1 : 0)
                         }
                     }
 
@@ -481,7 +481,7 @@ ContentPage {
                         onValueChanged: {
                             if (value === Config.options.hyprland.input.repeatDelay) return
                             Config.options.hyprland.input.repeatDelay = value
-                            HyprlandConfig.set("input:repeat_delay", value)
+                            MangoConfig.set("input:repeat_delay", value)
                         }
                     }
 
@@ -493,17 +493,17 @@ ContentPage {
                         onValueChanged: {
                             if (value === Config.options.hyprland.input.repeatRate) return
                             Config.options.hyprland.input.repeatRate = value
-                            HyprlandConfig.set("input:repeat_rate", value)
+                            MangoConfig.set("input:repeat_rate", value)
                         }
                     }
-                    HyprOptionText {
+                    MangoOptionText {
                         optionKey: "input:kb_variant"
                         Layout.fillWidth: true
                         buttonIcon: "keyboard_alt"
                         text: Translation.tr("Keyboard variant")
                         placeholderText: Translation.tr("e.g., intl, dvorak")
                     }
-                    HyprOptionText {
+                    MangoOptionText {
                         optionKey: "input:kb_options"
                         Layout.fillWidth: true
                         buttonIcon: "keyboard_command_key"
@@ -516,7 +516,7 @@ ContentPage {
                         currentValue: Config.options.hyprland.input.followMouse
                         onSelected: newValue => {
                             Config.options.hyprland.input.followMouse = newValue
-                            HyprlandConfig.set("input:follow_mouse", newValue)
+                            MangoConfig.set("input:follow_mouse", newValue)
                         }
                         options: [
                             { displayName: Translation.tr("Disabled"), icon: "mouse",     value: 0 },
@@ -532,14 +532,14 @@ ContentPage {
                 title: Translation.tr("Mouse")
 
                 GroupedList {
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "input:sensitivity"
                         icon: "speed"
                         text: Translation.tr("Pointer sensitivity")
                         factor: 10
                         from: -10; to: 10; stepSize: 1
                     }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "input:accel_profile"
                         icon: "trending_up"
                         text: Translation.tr("Acceleration profile")
@@ -550,17 +550,17 @@ ContentPage {
                             { displayName: Translation.tr("Adaptive"), icon: "show_chart", value: "adaptive" }
                         ]
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "input:force_no_accel"
                         buttonIcon: "mouse"
                         text: Translation.tr("Disable acceleration (raw input)")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "input:left_handed"
                         buttonIcon: "front_hand"
                         text: Translation.tr("Left-handed buttons")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:middle_click_paste"
                         buttonIcon: "content_paste"
                         text: Translation.tr("Middle click paste")
@@ -578,7 +578,7 @@ ContentPage {
                         onCheckedChanged: {
                             if (checked === Config.options.hyprland.input.touchpad.naturalScroll) return
                             Config.options.hyprland.input.touchpad.naturalScroll = checked
-                            HyprlandConfig.set("input:touchpad:natural_scroll", checked ? 1 : 0)
+                            MangoConfig.set("input:touchpad:natural_scroll", checked ? 1 : 0)
                         }
                     }
 
@@ -589,7 +589,7 @@ ContentPage {
                         onCheckedChanged: {
                             if (checked === Config.options.hyprland.input.touchpad.disableWhileTyping) return
                             Config.options.hyprland.input.touchpad.disableWhileTyping = checked
-                            HyprlandConfig.set("input:touchpad:disable_while_typing", checked ? 1 : 0)
+                            MangoConfig.set("input:touchpad:disable_while_typing", checked ? 1 : 0)
                         }
                     }
 
@@ -600,21 +600,21 @@ ContentPage {
                         onCheckedChanged: {
                             if (checked === Config.options.hyprland.input.touchpad.clickfingerBehavior) return
                             Config.options.hyprland.input.touchpad.clickfingerBehavior = checked
-                            HyprlandConfig.set("input:touchpad:clickfinger_behavior", checked ? 1 : 0)
+                            MangoConfig.set("input:touchpad:clickfinger_behavior", checked ? 1 : 0)
                         }
                     }
 
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "input:touchpad:tap-to-click"
                         buttonIcon: "touch_app"
                         text: Translation.tr("Tap to click")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "input:touchpad:tap-and-drag"
                         buttonIcon: "drag_pan"
                         text: Translation.tr("Tap and drag")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "input:touchpad:middle_button_emulation"
                         buttonIcon: "mouse"
                         text: Translation.tr("Middle button emulation (3-finger tap)")
@@ -628,7 +628,7 @@ ContentPage {
                             const newVal = value / 10.0
                             if (newVal === Config.options.hyprland.input.touchpad.scrollFactor) return
                             Config.options.hyprland.input.touchpad.scrollFactor = newVal
-                            HyprlandConfig.set("input:touchpad:scroll_factor", newVal)
+                            MangoConfig.set("input:touchpad:scroll_factor", newVal)
                         }
                     }
                 }
@@ -718,7 +718,7 @@ ContentPage {
             }
 
             function applyIdle() {
-                HyprlandConfig.setIdle(
+                MangoConfig.setIdle(
                     Config.options.hyprland.idle.lock,
                     Config.options.hyprland.idle.screenOff,
                     Config.options.hyprland.idle.suspend
@@ -774,7 +774,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.decoration.rounding) return
                         Config.options.hyprland.decoration.rounding = value
-                        HyprlandConfig.set("decoration:rounding", value)
+                        MangoConfig.set("decoration:rounding", value)
                     }
                 }
 
@@ -785,7 +785,7 @@ ContentPage {
                     onCheckedChanged: {
                         if (checked === Config.options.hyprland.decoration.blur.enabled) return
                         Config.options.hyprland.decoration.blur.enabled = checked
-                        HyprlandConfig.set("decoration:blur:enabled", checked ? 1 : 0)
+                        MangoConfig.set("decoration:blur:enabled", checked ? 1 : 0)
                     }
                 }
 
@@ -797,7 +797,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.decoration.blur.size) return
                         Config.options.hyprland.decoration.blur.size = value
-                        HyprlandConfig.set("decoration:blur:size", value)
+                        MangoConfig.set("decoration:blur:size", value)
                     }
                 }
 
@@ -809,7 +809,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.decoration.blur.passes) return
                         Config.options.hyprland.decoration.blur.passes = value
-                        HyprlandConfig.set("decoration:blur:passes", value)
+                        MangoConfig.set("decoration:blur:passes", value)
                     }
                 }
 
@@ -821,7 +821,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.general.gapsIn) return
                         Config.options.hyprland.general.gapsIn = value
-                        HyprlandConfig.set("general:gaps_in", value)
+                        MangoConfig.set("general:gaps_in", value)
                     }
                 }
 
@@ -833,7 +833,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.general.gapsOut) return
                         Config.options.hyprland.general.gapsOut = value
-                        HyprlandConfig.set("general:gaps_out", value)
+                        MangoConfig.set("general:gaps_out", value)
                     }
                 }
 
@@ -846,7 +846,7 @@ ContentPage {
                         const newVal = value / 100.0
                         if (newVal === Config.options.hyprland.decoration.activeOpacity) return
                         Config.options.hyprland.decoration.activeOpacity = newVal
-                        HyprlandConfig.set("decoration:active_opacity", newVal)
+                        MangoConfig.set("decoration:active_opacity", newVal)
                     }
                 }
 
@@ -859,7 +859,7 @@ ContentPage {
                         const newVal = value / 100.0
                         if (newVal === Config.options.hyprland.decoration.inactiveOpacity) return
                         Config.options.hyprland.decoration.inactiveOpacity = newVal
-                        HyprlandConfig.set("decoration:inactive_opacity", newVal)
+                        MangoConfig.set("decoration:inactive_opacity", newVal)
                     }
                 }
                 ConfigSpinBox {
@@ -870,7 +870,7 @@ ContentPage {
                     onValueChanged: {
                         if (value === Config.options.hyprland.general.borderSize) return
                         Config.options.hyprland.general.borderSize = value
-                        HyprlandConfig.set("general:border_size", value)
+                        MangoConfig.set("general:border_size", value)
                     }
                 }
 
@@ -881,8 +881,8 @@ ContentPage {
                     onCheckedChanged: {
                         if (checked === Config.options.hyprland.general.borderColor.enable) return
                         Config.options.hyprland.general.borderColor.enable = checked
-                        if (checked) HyprlandConfig.applyBorderColors()
-                        else HyprlandConfig.resetBorderColors()
+                        if (checked) MangoConfig.applyBorderColors()
+                        else MangoConfig.resetBorderColors()
                     }
                 }
             }
@@ -902,7 +902,7 @@ ContentPage {
                         currentValue: Config.options.hyprland.general.borderColor.activeRole
                         onSelected: newValue => {
                             Config.options.hyprland.general.borderColor.activeRole = newValue
-                            HyprlandConfig.applyBorderColors()
+                            MangoConfig.applyBorderColors()
                         }
                     }
 
@@ -915,7 +915,7 @@ ContentPage {
                             // Compared as integers: the spin box only holds whole percents.
                             if (value === Math.round(Config.options.hyprland.general.borderColor.activeOpacity * 100)) return
                             Config.options.hyprland.general.borderColor.activeOpacity = value / 100.0
-                            HyprlandConfig.applyBorderColors()
+                            MangoConfig.applyBorderColors()
                         }
                     }
 
@@ -926,7 +926,7 @@ ContentPage {
                         currentValue: Config.options.hyprland.general.borderColor.inactiveRole
                         onSelected: newValue => {
                             Config.options.hyprland.general.borderColor.inactiveRole = newValue
-                            HyprlandConfig.applyBorderColors()
+                            MangoConfig.applyBorderColors()
                         }
                     }
 
@@ -939,7 +939,7 @@ ContentPage {
                             // Compared as integers: the spin box only holds whole percents.
                             if (value === Math.round(Config.options.hyprland.general.borderColor.inactiveOpacity * 100)) return
                             Config.options.hyprland.general.borderColor.inactiveOpacity = value / 100.0
-                            HyprlandConfig.applyBorderColors()
+                            MangoConfig.applyBorderColors()
                         }
                     }
                 }
@@ -950,37 +950,37 @@ ContentPage {
                 title: Translation.tr("Shadows, dimming & blur")
 
                 GroupedList {
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "decoration:shadow:enabled"
                         buttonIcon: "shadow"
                         text: Translation.tr("Window shadows")
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "decoration:shadow:range"
                         icon: "blur_on"
                         text: Translation.tr("Shadow range")
                         from: 0; to: 50; stepSize: 1
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "decoration:dim_inactive"
                         buttonIcon: "brightness_low"
                         text: Translation.tr("Dim inactive windows")
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "decoration:dim_strength"
                         icon: "contrast"
                         text: Translation.tr("Dim strength")
                         factor: 100
                         from: 0; to: 100; stepSize: 5
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "decoration:blur:noise"
                         icon: "grain"
                         text: Translation.tr("Blur noise")
                         factor: 100
                         from: 0; to: 50; stepSize: 1
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "decoration:blur:vibrancy"
                         icon: "palette"
                         text: Translation.tr("Blur vibrancy")
@@ -1005,10 +1005,10 @@ ContentPage {
                     onCheckedChanged: {
                         if (checked === Config.options.hyprland.misc.focusOnActivate) return
                         Config.options.hyprland.misc.focusOnActivate = checked
-                        HyprlandConfig.set("misc:focus_on_activate", checked ? 1 : 0)
+                        MangoConfig.set("misc:focus_on_activate", checked ? 1 : 0)
                     }
                 }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "misc:vrr"
                         icon: "slow_motion_video"
                         text: Translation.tr("Variable refresh rate (VRR)")
@@ -1019,62 +1019,62 @@ ContentPage {
                             { displayName: Translation.tr("Fullscreen only"), icon: "fullscreen", value: 2 }
                         ]
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:enable_swallow"
                         buttonIcon: "call_merge"
                         text: Translation.tr("Window swallowing (terminal swallows launched apps)")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:animate_manual_resizes"
                         buttonIcon: "animation"
                         text: Translation.tr("Animate manual resizes")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:close_special_on_empty"
                         buttonIcon: "close_fullscreen"
                         text: Translation.tr("Close empty special workspace")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:disable_hyprland_logo"
                         buttonIcon: "hide_image"
                         text: Translation.tr("Hide the Hyprland logo")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:disable_splash_rendering"
                         buttonIcon: "subtitles_off"
                         text: Translation.tr("Hide the splash text")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:mouse_move_enables_dpms"
                         buttonIcon: "mouse"
                         text: Translation.tr("Mouse wakes the screen")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "misc:key_press_enables_dpms"
                         buttonIcon: "keyboard"
                         text: Translation.tr("Keys wake the screen")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "xwayland:force_zero_scaling"
                         buttonIcon: "zoom_out_map"
                         text: Translation.tr("XWayland: sharp apps (force zero scaling)")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "group:auto_group"
                         buttonIcon: "tab_group"
                         text: Translation.tr("Auto-group dragged windows")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "binds:workspace_back_and_forth"
                         buttonIcon: "swap_horiz"
                         text: Translation.tr("Switching to the current workspace goes back")
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "binds:allow_workspace_cycles"
                         buttonIcon: "cached"
                         text: Translation.tr("Allow workspace cycles")
                     }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "render:direct_scanout"
                         icon: "speed"
                         text: Translation.tr("Direct scanout (fullscreen apps)")
@@ -1098,18 +1098,18 @@ ContentPage {
                 title: Translation.tr("Windows")
 
                 GroupedList {
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "general:resize_on_border"
                         buttonIcon: "open_in_full"
                         text: Translation.tr("Resize windows by dragging their borders")
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "general:extend_border_grab_area"
                         icon: "border_outer"
                         text: Translation.tr("Border grab area (px)")
                         from: 0; to: 60; stepSize: 1
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "general:allow_tearing"
                         buttonIcon: "sports_esports"
                         text: Translation.tr("Allow tearing (lower latency in games)")
@@ -1122,7 +1122,7 @@ ContentPage {
                 title: Translation.tr("Cursor")
 
                 GroupedList {
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "cursor:no_hardware_cursors"
                         icon: "mouse"
                         text: Translation.tr("Hardware cursor")
@@ -1133,18 +1133,18 @@ ContentPage {
                             { displayName: Translation.tr("Off"), icon: "block", value: 1 }
                         ]
                     }
-                    HyprOptionSpinBox {
+                    MangoOptionSpinBox {
                         optionKey: "cursor:inactive_timeout"
                         icon: "hourglass_empty"
                         text: Translation.tr("Hide cursor after inactivity (s, 0 = never)")
                         from: 0; to: 60; stepSize: 1
                     }
-                    HyprOptionSwitch {
+                    MangoOptionSwitch {
                         optionKey: "cursor:hide_on_key_press"
                         buttonIcon: "keyboard_hide"
                         text: Translation.tr("Hide cursor while typing")
                     }
-                    HyprOptionSelection {
+                    MangoOptionSelection {
                         optionKey: "cursor:warp_on_change_workspace"
                         icon: "ads_click"
                         text: Translation.tr("Move cursor to the new workspace")
@@ -1182,7 +1182,7 @@ ContentPage {
                     onCheckedChanged: {
                         if (checked === Config.options.hyprland.animations.enable) return
                         Config.options.hyprland.animations.enable = checked
-                        HyprlandConfig.set("animations:enabled", checked ? 1 : 0)
+                        MangoConfig.set("animations:enabled", checked ? 1 : 0)
                     }
                 }
                 ConfigSelectionArray {
@@ -1191,7 +1191,7 @@ ContentPage {
                     currentValue: Config.options.hyprland.animations.animation
                     onSelected: newValue => {
                         Config.options.hyprland.animations.animation = newValue
-                        HyprlandConfig.setAnimPreset(newValue)
+                        MangoConfig.setAnimPreset(newValue)
                     }
                     options: [
                         { displayName: Translation.tr("Elastic"),   icon: "move_selection_right", value: "fast"   },

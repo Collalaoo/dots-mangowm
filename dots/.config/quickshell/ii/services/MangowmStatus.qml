@@ -10,7 +10,7 @@ import qs.services
 /**
  * Live MangoWM tiling-layout + keymode status.
  * Port of x0d7x/mangowm-status (Noctalia plugin) to this Quickshell shell:
- * layout comes from HyprlandData (mmsg all-monitors/all-tags streams),
+ * layout comes from MangoData (mmsg all-monitors/all-tags streams),
  * keymode from a dedicated `mmsg watch keymode` stream (no poll fallback).
  * Layout switching uses `mmsg dispatch setlayout,<name>`.
  */
@@ -88,10 +88,10 @@ Singleton {
     }
 
     function _deriveLayout() {
-        const m = HyprlandData.focusedMonitor;
+        const m = MangoData.focusedMonitor;
         let code = m?.layoutSymbol ?? "";
         if (!code || !layoutMeta[code]) {
-            const ws = HyprlandData.activeWorkspace;
+            const ws = MangoData.activeWorkspace;
             code = ws?.layout ?? "";
         }
         root._applyLayoutCode(code);
@@ -110,7 +110,7 @@ Singleton {
 
     function refresh() {
         if (!_isMango()) return;
-        HyprlandData.updateMonitors();
+        MangoData.updateMonitors();
         root._deriveLayout();
         getKeymode.running = false;
         getKeymode.running = true;
@@ -120,8 +120,8 @@ Singleton {
         if (!_isMango()) return;
         const meta = layoutMeta[code];
         if (!meta) return;
-        HyprlandData.dispatchMango("setlayout", meta.name);
-        // No optimistic apply/emit: HyprlandData streams confirm, then
+        MangoData.dispatchMango("setlayout", meta.name);
+        // No optimistic apply/emit: MangoData streams confirm, then
         // _applyLayoutCode emits layoutSwitched from this pending path only.
         if (code !== root.layoutCode && root._layoutInitialized) {
             root._pendingLayoutCode = code;
@@ -141,7 +141,7 @@ Singleton {
     }
 
     Connections {
-        target: HyprlandData
+        target: MangoData
         function onMonitorsChanged() { root._deriveLayout(); }
         function onWorkspacesChanged() { root._deriveLayout(); }
         function onFocusedWorkspaceChanged(id) { root._deriveLayout(); }

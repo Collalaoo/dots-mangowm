@@ -13,17 +13,17 @@ import Quickshell.Wayland
 Item {
     id: root
     required property var screen
-    readonly property var monitor: HyprlandData.monitorFor(screen)
+    readonly property var monitor: MangoData.monitorFor(screen)
     readonly property var toplevels: ToplevelManager.toplevels
     // Clamp to avoid lock-screen temp workspace (2147483647 - N) leaking into UI
     readonly property int effectiveActiveWorkspaceId: Math.max(1, Math.min(100, monitor?.activeWorkspace?.id ?? 1))
     readonly property int workspacesShown: Config.options.overview.rows * Config.options.overview.columns
     readonly property int workspaceGroup: Math.floor((effectiveActiveWorkspaceId - 1) / workspacesShown)
-    property bool monitorIsFocused: (HyprlandData.focusedMonitor?.name == monitor.name)
-    property var windows: HyprlandData.windowList
-    property var windowByAddress: HyprlandData.windowByAddress
-    property var windowAddresses: HyprlandData.addresses
-    property var monitorData: HyprlandData.monitors.find(m => m.id === root.monitor?.id)
+    property bool monitorIsFocused: (MangoData.focusedMonitor?.name == monitor.name)
+    property var windows: MangoData.windowList
+    property var windowByAddress: MangoData.windowByAddress
+    property var windowAddresses: MangoData.addresses
+    property var monitorData: MangoData.monitors.find(m => m.id === root.monitor?.id)
     property real scale: Config.options.overview.scale
     property color activeBorderColor: Appearance.colors.colSecondary
 
@@ -147,7 +147,7 @@ Item {
                                 onPressed: {
                                     if (root.draggingTargetWorkspace === -1) {
                                         GlobalStates.overviewOpen = false
-                                        HyprlandData.dispatch(`hl.dsp.focus({ workspace = ${workspace.workspaceValue} })`)
+                                        MangoData.dispatch(`hl.dsp.focus({ workspace = ${workspace.workspaceValue} })`)
                                     }
                                 }
                             }
@@ -182,7 +182,7 @@ Item {
                     values: {
                         // console.log(JSON.stringify(ToplevelManager.toplevels.values.map(t => t), null, 2))
                         return ToplevelManager.toplevels.values.filter((toplevel) => {
-                            var win = HyprlandData.clientForToplevel(toplevel)
+                            var win = MangoData.clientForToplevel(toplevel)
                             const wsId = win?.workspace?.id ?? 0
                             // TAG0-only/global clients carry sentinel wsId=0: no
                             // canvas cell exists (getWsRow/Column would give -1),
@@ -197,12 +197,12 @@ Item {
                     id: window
                     required property var modelData
                     property int monitorId: windowData?.monitor
-                    property var monitor: HyprlandData.monitors.find(m => m.id == monitorId)
-                    property var address: HyprlandData.clientForToplevel(modelData)?.address ?? ""
+                    property var monitor: MangoData.monitors.find(m => m.id == monitorId)
+                    property var address: MangoData.clientForToplevel(modelData)?.address ?? ""
                     toplevel: modelData
                     monitorData: this.monitor
                     scale: root.scale
-                    widgetMonitor: HyprlandData.monitors.find(m => m.id == root.monitor.id)
+                    widgetMonitor: MangoData.monitors.find(m => m.id == root.monitor.id)
                     windowData: windowByAddress[address]
                     workspaceWidth: root.workspaceImplicitWidth
                     workspaceHeight: root.workspaceImplicitHeight
@@ -286,7 +286,7 @@ Item {
                             root.draggingFromWorkspace = -1
                             if (targetWorkspace !== -1 && targetWorkspace !== windowData?.workspace.id) {
                                 if (!window.windowData.floating) {
-                                    HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
+                                    MangoData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
                                     // Animate non-float: predict final size (will fill workspace if alone)
                                     const targetColIndex = getWsColumn(targetWorkspace)
                                     const targetRowIndex = getWsRow(targetWorkspace)
@@ -297,7 +297,7 @@ Item {
                                     var toplevels = ToplevelManager.toplevels.values
                                     for (var i = 0; i < toplevels.length; i++) {
                                         var t = toplevels[i]
-                                        var w = HyprlandData.clientForToplevel(t)
+                                        var w = MangoData.clientForToplevel(t)
                                         if (!w) continue
                                         if (w.address === window.windowData?.address) continue
                                         if (w && !w.floating && w.workspace?.id === targetWorkspace) otherWinCount++
@@ -309,7 +309,7 @@ Item {
                                     window.y = targetYOffset + (root.workspaceImplicitHeight - finalH) / 2
                                 } else {
                                     // Float: keep consistent screen position across workspaces
-                                    HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
+                                    MangoData.dispatch(`hl.dsp.window.move({ workspace = ${targetWorkspace}, follow = false, window = "address:${window.windowData?.address}" })`)
                                     // Use captured dragStart position (most accurate) instead of initX (may be stale)
                                     const percentageX = (window.dragStartX - xOffset) / root.workspaceImplicitWidth
                                     const percentageY = (window.dragStartY - yOffset) / root.workspaceImplicitHeight
@@ -328,7 +328,7 @@ Item {
                                 }
                                 const percentageX = (window.x - xOffset) / root.workspaceImplicitWidth
                                 const percentageY = (window.y - yOffset) / root.workspaceImplicitHeight
-                                HyprlandData.dispatch(`hl.dsp.window.move({ x = "${percentageX * root.screen.width}", y = "${percentageY * root.screen.height}", window = "address:${window.windowData?.address}" })`)
+                                MangoData.dispatch(`hl.dsp.window.move({ x = "${percentageX * root.screen.width}", y = "${percentageY * root.screen.height}", window = "address:${window.windowData?.address}" })`)
                             }
                         }
                         onClicked: (event) => {
@@ -336,10 +336,10 @@ Item {
 
                             if (event.button === Qt.LeftButton) {
                                 GlobalStates.overviewOpen = false
-                                HyprlandData.dispatch(`hl.dsp.focus({ window = "address:${windowData.address}" })`)
+                                MangoData.dispatch(`hl.dsp.focus({ window = "address:${windowData.address}" })`)
                                 event.accepted = true
                             } else if (event.button === Qt.MiddleButton) {
-                                HyprlandData.dispatch(`hl.dsp.window.close({ window = "address:${windowData.address}" })`)
+                                MangoData.dispatch(`hl.dsp.window.close({ window = "address:${windowData.address}" })`)
                                 event.accepted = true
                             }
                         }

@@ -872,15 +872,6 @@ export const OPTIONS: Opt[] = [
     "aliases": "tile drag, reorder, swap tiles"
   },
   {
-    "key": "drag_tile_small",
-    "kind": "bool",
-    "default": "1",
-    "label": "Small Tile Preview",
-    "description": "Shrink dragged tile to a small thumbnail.",
-    "category": "behaviour",
-    "aliases": "tile thumbnail, drag preview, mini tile"
-  },
-  {
     "key": "swipe_min_threshold",
     "kind": "int",
     "default": "1",
@@ -1129,15 +1120,6 @@ export const OPTIONS: Opt[] = [
     "default": "0",
     "label": "Dwindle Smart Split",
     "description": "Choose the split direction from the cursor position inside the focused window.",
-    "category": "layout",
-    "aliases": ""
-  },
-  {
-    "key": "dwindle_smart_resize",
-    "kind": "bool",
-    "default": "0",
-    "label": "Smart Resize",
-    "description": "When dragging a split, move it toward the cursor regardless of which side was grabbed.",
     "category": "layout",
     "aliases": ""
   },

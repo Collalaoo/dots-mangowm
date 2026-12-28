@@ -42,7 +42,7 @@ ShellRoot {
 
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme()
-        Hyprsunset.load()
+        Wlsunset.load()
         FirstRunExperience.load()
         ConflictKiller.load()
         Cliphist.refresh()

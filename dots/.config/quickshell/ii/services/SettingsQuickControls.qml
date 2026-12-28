@@ -27,7 +27,7 @@ Singleton {
     function hyprSwitch(read, write, key) {
         return root.toggle(read, value => {
             write(value);
-            HyprlandConfig.set(key, value ? 1 : 0);
+            MangoConfig.set(key, value ? 1 : 0);
         });
     }
 
@@ -37,7 +37,7 @@ Singleton {
             () => Math.round(read() * factor),
             value => {
                 write(value / factor);
-                HyprlandConfig.set(key, value / factor);
+                MangoConfig.set(key, value / factor);
             },
             from, to, stepSize
         );
@@ -469,8 +469,8 @@ Singleton {
             () => root.hypr.general.borderColor.enable,
             value => {
                 root.hypr.general.borderColor.enable = value;
-                if (value) HyprlandConfig.applyBorderColors();
-                else HyprlandConfig.resetBorderColors();
+                if (value) MangoConfig.applyBorderColors();
+                else MangoConfig.resetBorderColors();
             }
         ),
 
@@ -490,7 +490,7 @@ Singleton {
             () => root.hypr.general.layout,
             value => {
                 root.hypr.general.layout = value;
-                HyprlandConfig.set("general:layout", value);
+                MangoConfig.set("general:layout", value);
             },
             [
                 { displayName: Translation.tr("Dwindle"),   icon: "browse",              value: "dwindle"   },
@@ -502,7 +502,7 @@ Singleton {
             () => root.hypr.input.followMouse,
             value => {
                 root.hypr.input.followMouse = value;
-                HyprlandConfig.set("input:follow_mouse", value);
+                MangoConfig.set("input:follow_mouse", value);
             },
             [
                 { displayName: Translation.tr("Disabled"), icon: "mouse",    value: 0 },
@@ -515,7 +515,7 @@ Singleton {
             () => root.hypr.animations.animation,
             value => {
                 root.hypr.animations.animation = value;
-                Quickshell.execDetached(["python3", HyprlandConfig.configuratorScriptPath, "--anim-preset", value]);
+                Quickshell.execDetached(["python3", MangoConfig.configuratorScriptPath, "--anim-preset", value]);
             },
             [
                 { displayName: Translation.tr("Elastic"),   icon: "move_selection_right", value: "fast"   },

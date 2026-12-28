@@ -43,7 +43,7 @@ Item {
     function open(button, appId) {
         // The menu relies on a focus grab to close and on window addresses
         // to move windows; on niri keep right-click as toggle pin. MangoWM
-        // goes through HyprlandData (clientForToplevel) like Hyprland.
+        // goes through MangoData (clientForToplevel) like Hyprland.
         if (WM.compositor === "niri") {
             TaskbarApps.togglePin(appId);
             return;
@@ -65,7 +65,7 @@ Item {
 
     function moveToWorkspace(ws) {
         for (const toplevel of root.toplevels) {
-            const address = HyprlandData.clientForToplevel(toplevel)?.address;
+            const address = MangoData.clientForToplevel(toplevel)?.address;
             if (address)
                 WM.moveWindowToWorkspace(address, ws);
         }

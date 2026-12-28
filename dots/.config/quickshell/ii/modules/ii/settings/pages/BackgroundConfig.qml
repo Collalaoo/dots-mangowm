@@ -1386,7 +1386,7 @@ ContentPage {
 
             ContentSubsection {
                 title: Translation.tr("Show widgets on")
-                visible: HyprlandData.monitors.length > 1
+                visible: MangoData.monitors.length > 1
                 Layout.bottomMargin: 10
 
                 WidgetsMonitorSelector {

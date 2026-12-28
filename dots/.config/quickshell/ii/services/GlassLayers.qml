@@ -24,13 +24,13 @@ Singleton {
     Timer {
         id: debounce
         interval: 40
-        onTriggered: HyprlandData.updateLayers()
+        onTriggered: MangoData.updateLayers()
     }
 
-    // Layers come from HyprlandData (mmsg get all-layers, hyprctl-shaped).
+    // Layers come from MangoData (mmsg get all-layers, hyprctl-shaped).
     Connections {
-        target: HyprlandData
-        function onLayersChanged() { root.layers = HyprlandData.layers; }
+        target: MangoData
+        function onLayersChanged() { root.layers = MangoData.layers; }
     }
-    Component.onCompleted: { root.layers = HyprlandData.layers; HyprlandData.updateLayers(); }
+    Component.onCompleted: { root.layers = MangoData.layers; MangoData.updateLayers(); }
 }

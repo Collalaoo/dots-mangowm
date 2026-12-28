@@ -11,7 +11,7 @@ Scope {
         GlobalStates.screenTranslatorOpen = false
     }
 
-    readonly property var currentScreen: Quickshell.screens.find(s => s.name === HyprlandData.focusedMonitor?.name) ?? null
+    readonly property var currentScreen: Quickshell.screens.find(s => s.name === MangoData.focusedMonitor?.name) ?? null
     
     Loader {
         id: translatorLoader

@@ -59,48 +59,16 @@
 ## ⚡ インストール
 
 > [!NOTE]
-> このフォークは独自の設定フォルダーを個別に管理するため、既存の設定を上書きまたは変更することは**ありません**。ただし、[illogical-impulse](https://github.com/end-4/dots-hyprland) がインストールされ、実行中である必要があります。
+> MangoWM/ii 向けのスタンドアロン bootstrap です。独自の設定フォルダーを管理し、既存の設定は上書きしません。
 
-```bash
-cd ~/.config/quickshell/
-git clone https://github.com/pctrade/end4-pC.git
-killall qs 2>/dev/null; qs -c end4-pC > /dev/null 2>&1 & disown
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
 ```
+or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
 
-### 🔧 デフォルトのシェルに設定する（任意）
-
-気に入って、`ii` の代わりにデフォルトで読み込むようにする場合は、次のファイルを編集します。
-
-```bash
-~/.config/hypr/hyprland/variables.lua
-```
-
-次の行を、
-
-```lua
-hl.env("qsConfig", "ii")
-```
-
-以下のように変更します。
-
-```lua
-hl.env("qsConfig", "end4-pC")
-```
-
-> [!TIP]
-> 保存後、Hyprland を再起動するか `hyprctl reload` を実行して変更を適用してください。
+Then run `qs -c ii`.
 
 ---
-
-### ⚙️ 設定用キーバインド
-
-設定パネルを開くには、Hyprland の設定に次の内容を追加します。
-
-```lua
-hl.bind("SUPER + escape", hl.dsp.global("quickshell:settingsToggle"), {description = "Toggle settings"})
-```
-
-> **注意：** 設定は通常のウィンドウではなくオーバーレイパネルであるため、`Super + Q` では閉じられません。同じキーバインドで切り替えるか、`Escape` を押してください。
 
 ## 🙏 クレジット
 

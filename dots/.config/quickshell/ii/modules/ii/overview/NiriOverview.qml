@@ -16,7 +16,7 @@ Item {
     required property var screen
     property var panelWindow
 
-    property var monitorData: HyprlandData.monitors.find(m => m.name === HyprlandData.focusedMonitor?.name)
+    property var monitorData: MangoData.monitors.find(m => m.name === MangoData.focusedMonitor?.name)
 
     property int activeWorkspaceId: {
         var id = monitorData?.activeWorkspace?.id ?? 1
@@ -32,7 +32,7 @@ Item {
     readonly property real monitorH: screen?.height ?? 1080
     readonly property real screenCenterX: monitorW / 2
 
-    property var windows: HyprlandData.windowList
+    property var windows: MangoData.windowList
 
     property int dragFromWs: -1
     property int dragFromPos: -1
@@ -97,13 +97,13 @@ Item {
 
     function getMonitorDataForWindow(win) {
         if (!win) return null
-        return HyprlandData.monitors.find(m => m.id === win.monitor) ?? null
+        return MangoData.monitors.find(m => m.id === win.monitor) ?? null
     }
 
     function getToplevelForWindow(win) {
         if (!win) return null
         return ToplevelManager.toplevels.values.find(
-            t => HyprlandData.clientForToplevel(t)?.address === win.address
+            t => MangoData.clientForToplevel(t)?.address === win.address
         ) ?? null
     }
 
@@ -111,7 +111,7 @@ Item {
         if (!wins || wins.length === 0)
             return { x: 0, y: 0, w: root.monitorW, h: root.monitorH }
 
-        var refMon = HyprlandData.monitors.find(m => m.id === wins[0].monitor)
+        var refMon = MangoData.monitors.find(m => m.id === wins[0].monitor)
         var refW = refMon ? refMon.width / (refMon.scale ?? 1.0) : root.monitorW
         var refH = refMon ? refMon.height / (refMon.scale ?? 1.0) : root.monitorH
 
@@ -120,7 +120,7 @@ Item {
 
         for (var i = 0; i < wins.length; i++) {
             var w = wins[i]
-            var mon = HyprlandData.monitors.find(m => m.id === w.monitor)
+            var mon = MangoData.monitors.find(m => m.id === w.monitor)
             var monD = getMonitorDataForWindow(w)
             var wx = w.at[0] - (mon?.x ?? 0) - (monD?.reserved[0] ?? 0)
             var wy = w.at[1] - (mon?.y ?? 0) - (monD?.reserved[1] ?? 0)
@@ -150,7 +150,7 @@ Item {
 
     function getWinXInRow(win, monData, fitScale, bbox) {
         if (!win || !monData) return 0
-        var mon = HyprlandData.monitors.find(m => m.id === win.monitor)
+        var mon = MangoData.monitors.find(m => m.id === win.monitor)
         var rawX = win.at[0] - (mon?.x ?? 0) - (monData.reserved[0] ?? 0)
         var relX = (rawX - bbox.x) * root.scale * fitScale
         var totalW = bbox.w * root.scale * fitScale
@@ -160,7 +160,7 @@ Item {
 
     function getWinYInRow(win, monData, fitScale, bbox) {
         if (!win || !monData) return 0
-        var mon = HyprlandData.monitors.find(m => m.id === win.monitor)
+        var mon = MangoData.monitors.find(m => m.id === win.monitor)
         var rawY = win.at[1] - (mon?.y ?? 0) - (monData.reserved[1] ?? 0)
         var relY = (rawY - bbox.y) * root.scale * fitScale
         var totalH = bbox.h * root.scale * fitScale
@@ -201,11 +201,11 @@ Item {
         if (fromWs === toWs) {
             if (toPos !== fromPos && toPos < toWsWindows.length) {
                 var targetAddr = toWsWindows[toPos].address
-                HyprlandData.dispatch(`hl.dsp.focus({ window = "address:${targetAddr}" })`)
-                HyprlandData.dispatch(`hl.dsp.window.swap({ window = "address:${addr}" })`)
+                MangoData.dispatch(`hl.dsp.focus({ window = "address:${targetAddr}" })`)
+                MangoData.dispatch(`hl.dsp.window.swap({ window = "address:${addr}" })`)
             }
         } else {
-            HyprlandData.dispatch(`hl.dsp.window.move({ workspace = ${toWs}, follow = false, window = "address:${addr}" })`)
+            MangoData.dispatch(`hl.dsp.window.move({ workspace = ${toWs}, follow = false, window = "address:${addr}" })`)
         }
     }
 
@@ -359,7 +359,7 @@ Item {
                             enabled: !root.isDragging && rowItem.wsWindows.length === 0
                             onClicked: {
                                 GlobalStates.overviewOpen = false
-                                HyprlandData.dispatch(`hl.dsp.focus({ workspace = ${rowItem.wsId} })`)
+                                MangoData.dispatch(`hl.dsp.focus({ workspace = ${rowItem.wsId} })`)
                             }
                         }
                     }
@@ -512,10 +512,10 @@ Item {
                                     if (!winContainer.win) return
                                     if (event.button === Qt.LeftButton) {
                                         GlobalStates.overviewOpen = false
-                                        HyprlandData.dispatch(`hl.dsp.focus({ window = "address:${winContainer.win.address}" })`)
+                                        MangoData.dispatch(`hl.dsp.focus({ window = "address:${winContainer.win.address}" })`)
                                         event.accepted = true
                                     } else if (event.button === Qt.MiddleButton) {
-                                        HyprlandData.dispatch(`hl.dsp.window.close({ window = "address:${winContainer.win.address}" })`)
+                                        MangoData.dispatch(`hl.dsp.window.close({ window = "address:${winContainer.win.address}" })`)
                                         event.accepted = true
                                     }
                                 }

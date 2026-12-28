@@ -1,6 +1,6 @@
 # Keybinds (mango)
 
-Generated from `dots/.config/mango/Keybinds.conf` with the same parser shape as the shell cheatsheet (`services/HyprlandKeybinds.qml`).
+Generated from `dots/.config/mango/Keybinds.conf` with the same parser shape as the shell cheatsheet (`services/MangoKeybinds.qml`).
 Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of truth remains `Keybinds.conf` itself.
 
 ## Shell
@@ -21,6 +21,8 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
 | `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
 | `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
+| `Super + Shift + Y` | Toggle symbols search | `spawn,qs -c ii ipc call search symbolsToggle` |
+| `Ctrl + Super + W` | Random wallpaper | `spawn,qs -c ii ipc call wallpaperSelector random` |
 | `Ctrl + Super + R` | Restart widgets | `spawn_shell,pkill -f 'qs -c ii' 2>/dev/null; for i in $(seq 20); do pgrep -f 'qs -c ii' >/dev/null \|\| break; sleep 0.1; done; { command -v qs >/dev/null && qs -c ii \|\| quickshell -c ii; } &` |
 
 ## Utilities
@@ -33,6 +35,8 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + Shift + T` | Translate | `spawn,qs -c ii ipc call screenTranslator translate` |
 | `Super + Shift + C` | Pick color | `spawn,hyprpicker -a` |
 | `Super + Shift + R` | Record region | `spawn,qs -c ii ipc call region record` |
+| `Super + Shift + Q` | Scan QR code in region | `spawn,qs -c ii ipc call region qr` |
+| `Ctrl + Alt + R` | Record region with sound | `spawn,qs -c ii ipc call region recordWithSound` |
 | `Print` | Screenshot to clipboard | `spawn_shell,grim - \| wl-copy` |
 | `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d%H%M%S).png` |
 
@@ -71,6 +75,7 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + Right` | Focus right | `focusdir,right` |
 | `Super + Up` | Focus up | `focusdir,up` |
 | `Super + Down` | Focus down | `focusdir,down` |
+| `Super + H` | Focus previous window | `focuslast` |
 | `Super + Shift + Left` | Move left | `move_client,left` |
 | `Super + Shift + Right` | Move right | `move_client,right` |
 | `Super + Shift + Up` | Move up | `move_client,up` |
@@ -149,6 +154,10 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 |---|---|---|
 | `Super + Alt + Tab` | Cycle layout | `switch_layout` |
 | `Super + Alt + N` | Tile | `setlayout,tile` |
+| `Super + Ctrl + Up` | Increase master count | `incnmaster,1` |
+| `Super + Ctrl + Down` | Decrease master count | `incnmaster,-1` |
+| `Alt + Shift + Up` | Wider master area | `setmfact,0.05` |
+| `Alt + Shift + Down` | Narrower master area | `setmfact,-0.05` |
 
 ## Gaps
 
@@ -169,12 +178,20 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | `Super + Ctrl + F` | Switch panel layout (ii/waffle) | `spawn,qs -c ii ipc call panelFamily cycle` |
 | `Super + Shift + Escape` | Quit MangoWM | `quit` |
 
+## Input
+
+| Bind | Action | Command/dispatcher |
+|---|---|---|
+| `Alt + Shift + space` | Switch keyboard layout | `switch_keyboard_layout` |
+
 ## Session
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
 | `Super + L` | Lock | `spawn,loginctl lock-session` |
 | `Super + Shift + L` | Suspend | `spawn_shell,systemctl suspend \|\| loginctl suspend` |
+| `Super + Ctrl + L` | Lock (shell) | `spawn,qs -c ii ipc call lock activate` |
+| `Ctrl + Alt + F` | Re-focus lock screen | `spawn,qs -c ii ipc call lock focus` |
 
 ## App
 
