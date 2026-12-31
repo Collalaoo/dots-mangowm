@@ -27,11 +27,11 @@ echo "== 3/7 shell syntax (bash -n) =="
 sh_files=()
 while IFS= read -r -d '' f; do
     sh_files+=("$f")
-done < <(find dots/.config/quickshell/ii/scripts -name '*.sh' -print0 | sort -z)
+done < <(find dots/.config/mango scripts -name '*.sh' -print0 | sort -z)
 for f in "${sh_files[@]}"; do
     bash -n "$f"
 done
-bash -n bootstrap.sh
+bash -n bootstrap.sh setup
 
 echo "== 4/7 cargo test (tools/mango-settings, offline) =="
 (cd tools/mango-settings && cargo test --offline)

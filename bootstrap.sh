@@ -70,17 +70,6 @@ build_mangowm_source() {
   cd - >/dev/null
 }
 
-build_quickshell_source() {
-  info "Building Quickshell from source..."
-  mkdir -p "$BUILD_DIR"
-  cd "$BUILD_DIR"
-  rm -rf quickshell && git clone --depth 1 https://git.outfoxxed.me/quickshell/quickshell.git
-  cmake -B quickshell/build -S quickshell -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local
-  cmake --build quickshell/build -j"$(nproc)"
-  sudo cmake --install quickshell/build
-  cd - >/dev/null
-}
-
 # Build-only deps per distro (source-build fallback path).
 install_build_deps() {
   case "$1" in
@@ -92,10 +81,7 @@ install_build_deps() {
         libpcre2-dev libpango1.0-dev libcjson-dev xwayland \
         libxcb1-dev libxcb-icccm4-dev libxcb-randr0-dev \
         libgbm-dev libegl-dev libgles2-mesa-dev libudev-dev \
-        qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev \
-        qt6-tools-dev qt6-wayland-dev qt6-wayland-private-dev qt6-shadertools-dev \
-        qt6-svg-dev libqt6quickcontrols2-dev libpolkit-qt6-1-dev libpolkit-agent-1-dev \
-        libjemalloc-dev libpam-dev libglib2.0-dev spirv-tools libcli11-dev \
+        libpam-dev libglib2.0-dev \
         || info "Some build deps unavailable on this Debian release — source build may fail; see docs"
       ;;
     fedora)
@@ -105,10 +91,7 @@ install_build_deps() {
         libxkbcommon-devel pixman-devel libdisplay-info-devel libliftoff-devel \
         hwdata seatd-devel pcre2-devel pango-devel cjson-devel xorg-xwayland \
         libxcb-devel libgbm-devel libglvnd-devel libudev-devel \
-        qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel \
-        qt6-qtdeclarative-private-devel qt6-qttools-devel qt6-qtwayland-devel \
-        qt6-qtshadertools-devel qt6-qtsvg-devel polkit-qt6-devel \
-        jemalloc-devel pam-devel glib2-devel spirv-tools cli11-devel \
+        pam-devel glib2-devel \
         || info "Some build deps unavailable — source build may fail; see docs"
       ;;
     opensuse)
@@ -118,9 +101,7 @@ install_build_deps() {
         libxkbcommon-devel pixman-devel libdisplay-info-devel libliftoff-devel \
         hwdata seatd-devel pcre2-devel pango-devel cjson-devel xorg-x11-server-xwayland \
         libxcb-devel Mesa-libgbm-devel libglvnd-devel libudev-devel \
-        qt6-base-devel qt6-declarative-devel qt6-wayland-devel qt6-shadertools-devel \
-        qt6-svg-devel libdrm-devel polkit-qt6-devel libjemalloc-devel pam-devel \
-        glib2-devel spirv-tools cli11-devel \
+        pam-devel glib2-devel \
         || info "Some build deps unavailable — source build may fail; see docs"
       ;;
     void)
@@ -130,9 +111,7 @@ install_build_deps() {
         libxkbcommon-devel pixman-devel libdisplay-info-devel libliftoff-devel \
         hwdata seatd-devel pcre2-devel pango-devel cjson-devel xorg-server-xwayland \
         libxcb-devel libgbm-devel libglvnd-devel libudev-devel \
-        qt6-base-devel qt6-declarative-devel qt6-wayland-devel qt6-shadertools-devel \
-        qt6-svg-devel libdrm-devel polkit-qt6-devel jemalloc-devel pam-devel \
-        glib-devel spirv-tools cli11-devel \
+        pam-devel glib-devel \
         || info "Some build deps unavailable — source build may fail; see docs"
       ;;
     gentoo)
@@ -140,11 +119,9 @@ install_build_deps() {
         dev-build/meson dev-build/ninja dev-util/cmake \
         dev-libs/wayland wayland-protocols dev-libs/libinput x11-libs/libdrm \
         x11-libs/libxkbcommon x11-libs/pixman dev-libs/libdisplay-info \
-        sys-apps/hwdata sys-lib/seatd dev-libs/libpcre2 x11-libs/pango \
+        sys-apps/hwdata sys-libs/seatd dev-libs/libpcre2 x11-libs/pango \
         dev-libs/cjson x11-base/xwayland x11-libs/libxcb \
-        dev-qt/qtbase:6 dev-qt/qtdeclarative:6 dev-qt/qtwayland:6 \
-        dev-qt/qtshadertools:6 dev-qt/qtsvg:6 kde-frameworks/polkit-qt \
-        dev-libs/jemalloc sys-libs/pam dev-libs/glib dev-util/spirv-tools dev-cpp/cli11 \
+        sys-libs/pam dev-libs/glib \
         || info "Some build deps unavailable — source build may fail; see docs"
       ;;
   esac
@@ -156,12 +133,14 @@ install_mangowm() {
     arch)
       if sudo pacman -S --needed --noconfirm mangowm 2>/dev/null; then return 0; fi
       info "mangowm not in repos (or install failed), falling back to AUR mangowm-git"
-      if have paru; then paru -S --needed mangowm-git
-      elif have yay; then yay -S --needed mangowm-git
+      if have paru && paru -S --needed mangowm-git; then return 0; fi
+      if have yay && yay -S --needed mangowm-git; then return 0; fi
+      if sudo pacman -S --needed --noconfirm base-devel git \
+        && rm -rf /tmp/mangowm && git clone https://aur.archlinux.org/mangowm-git.git /tmp/mangowm \
+        && (cd /tmp/mangowm && makepkg -si --noconfirm); then
+        return 0
       else
-        sudo pacman -S --needed --noconfirm base-devel git
-        rm -rf /tmp/mangowm && git clone https://aur.archlinux.org/mangowm-git.git /tmp/mangowm
-        (cd /tmp/mangowm && makepkg -si --noconfirm)
+        info "mangowm AUR fallback failed — install mangowm (AUR mangowm-git) manually after bootstrap"
       fi
       ;;
     fedora)
@@ -202,43 +181,135 @@ install_mangowm() {
   esac
 }
 
-install_quickshell() {
-  info "Installing Quickshell..."
+install_end4pc() {
+  info "Installing end4pC (native shell)..."
+  END4PC_DIR="$HOME/.config/end4pC"
+  END4PC_BUILD_FAILED=0
+  END4PC_MANUAL=0
   case "$1" in
-    arch)
-      if have paru; then paru -S --needed quickshell-git
-      elif have yay; then yay -S --needed quickshell-git
-      else
-        rm -rf /tmp/quickshell && git clone https://aur.archlinux.org/quickshell-git.git /tmp/quickshell
-        (cd /tmp/quickshell && makepkg -si --noconfirm)
-      fi
-      ;;
-    fedora)
-      if sudo dnf install -y quickshell; then return 0; fi
-      info "quickshell package unavailable, building from source"; install_build_deps fedora; build_quickshell_source
-      ;;
-    debian|pikaos)
-      if sudo apt-get install -y quickshell; then return 0; fi
-      info "quickshell package unavailable (needs newer Debian?), building from source"; install_build_deps debian; build_quickshell_source
-      ;;
-    opensuse)
-      if sudo zypper install -y quickshell; then return 0; fi
-      info "quickshell package unavailable, building from source"; install_build_deps opensuse; build_quickshell_source
-      ;;
-    void)
-      if sudo xbps-install -y quickshell; then return 0; fi
-      info "quickshell package unavailable, building from source"; install_build_deps void; build_quickshell_source
-      ;;
-    gentoo)
-      install_build_deps gentoo; build_quickshell_source
-      ;;
     nixos)
-      info "NixOS: add pkgs.quickshell to your environment.systemPackages (see mangowm flake docs)."
+      info "NixOS: end4pC is not built by this script. Clone https://github.com/pctrade/end4pC to ~/.config/end4pC, install the build deps from installer/packages/, then: cd ~/.config/end4pC && meson setup build && ninja -C build"
+      END4PC_MANUAL=1
+      return 0
+      ;;
+    arch|fedora|void|debian|pikaos|opensuse|gentoo)
       ;;
     *)
-      err "Unknown distro '$1' — install Quickshell manually (https://quickshell.outfoxxed.me/), then re-run"
+      err "Unknown distro '$1' — clone https://github.com/pctrade/end4pC to ~/.config/end4pC and build manually"
       ;;
   esac
+
+  if [ -d "$END4PC_DIR/.git" ]; then
+    info "end4pC present at $END4PC_DIR — update with: ~/.config/end4pC/build/end4pC update"
+  elif [ -e "$END4PC_DIR" ]; then
+    echo -e "${RED}WARNING:${NC} $END4PC_DIR exists and is not a git clone — move it aside and re-run"
+    END4PC_BUILD_FAILED=1
+    return 0
+  else
+    if ! git clone https://github.com/pctrade/end4pC.git "$END4PC_DIR"; then
+      info "WARNING: failed to clone end4pC — shell will not be installed"
+      END4PC_BUILD_FAILED=1
+      return 0
+    fi
+  fi
+
+  # Build deps per distro: mandatory core in one guarded transaction, then
+  # optional app libs one-by-one so one missing name can't sink the core.
+  case "$1" in
+    arch)
+      sudo pacman -S --needed --noconfirm \
+        meson ninja gcc pkgconf wayland wayland-protocols wlr-protocols \
+        cairo pango gdk-pixbuf2 librsvg libxkbcommon pam systemd-libs \
+        fontconfig glib2 \
+        || info "Some core end4pC build deps unavailable — the build may fail"
+      for p in ffmpeg taglib pipewire poppler-glib poppler libvterm mpv libjxl; do
+        sudo pacman -S --needed --noconfirm "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+    fedora)
+      sudo dnf install -y \
+        meson ninja-build gcc-c++ pkgconf-pkg-config wayland-devel wayland-protocols-devel \
+        wlr-protocols-devel cairo-devel pango-devel gdk-pixbuf2-devel librsvg2-devel \
+        libxkbcommon-devel pam-devel systemd-devel fontconfig-devel glib2-devel \
+        || info "Some core end4pC build deps unavailable — the build may fail"
+      for p in ffmpeg-free-devel taglib-devel pipewire-devel poppler-glib-devel poppler-devel libvterm-devel mpv-devel libjxl-devel; do
+        sudo dnf install -y "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+    void)
+      sudo xbps-install -y \
+        meson ninja gcc pkg-config wayland-devel wayland-protocols cairo-devel pango-devel \
+        gdk-pixbuf-devel librsvg-devel libxkbcommon-devel pam-devel elogind-devel \
+        fontconfig-devel glib-devel \
+        || info "Some core end4pC build deps unavailable — the build may fail"
+      for p in ffmpeg-devel taglib-devel pipewire-devel poppler-glib-devel poppler-devel libvterm-devel mpv-devel libjxl-devel; do
+        sudo xbps-install -y "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+    debian|pikaos)
+      sudo apt-get install -y --no-install-recommends \
+        meson ninja-build gcc g++ pkg-config wayland-protocols libwayland-dev \
+        libcairo2-dev libpango1.0-dev libgdk-pixbuf-2.0-dev librsvg2-dev \
+        libxkbcommon-dev libpam0g-dev libsystemd-dev libfontconfig-dev libglib2.0-dev libgl-dev \
+        || info "Some core end4pC build deps unavailable — the build may fail"
+      for p in libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libtag1-dev libpipewire-0.3-dev libpoppler-glib-dev libpoppler-dev libvterm-dev libmpv-dev libjxl-dev; do
+        sudo apt-get install -y "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+    opensuse)
+      sudo zypper install -y --no-recommends \
+        meson ninja gcc gcc-c++ pkg-config wayland-devel wayland-protocols-devel \
+        wlr-protocols-devel cairo-devel pango-devel gdk-pixbuf-devel librsvg-devel \
+        libxkbcommon-devel pam-devel systemd-devel fontconfig-devel glib2-devel libglvnd-devel \
+        || info "Some core end4pC build deps unavailable — the build may fail"
+      for p in ffmpeg-devel taglib-devel pipewire-devel poppler-glib-devel poppler-devel libvterm-devel mpv-devel libjxl-devel; do
+        sudo zypper install -y --no-recommends "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+    gentoo)
+      sudo emerge \
+        dev-build/meson dev-build/ninja dev-util/pkgconf dev-libs/wayland \
+        dev-libs/wayland-protocols gui-libs/wlr-protocols x11-libs/cairo x11-libs/pango \
+        x11-libs/gdk-pixbuf gnome-base/librsvg x11-libs/libxkbcommon sys-libs/pam \
+        sys-apps/systemd media-libs/fontconfig dev-libs/glib x11-libs/libGL \
+        || info "Some core end4pC build deps unavailable (Gentoo names vary) — the build may fail"
+      for p in media-video/ffmpeg media-libs/taglib media-video/pipewire 'app-text/poppler[glib]' media-libs/libvterm media-video/mpv media-libs/libjxl; do
+        sudo emerge "$p" >/dev/null 2>&1 || true
+      done
+      ;;
+  esac
+
+  # wayland-protocols >= 1.37 is required by end4pC's protocols; warn early (non-fatal).
+  if have pkg-config && pkg-config --exists wayland-protocols 2>/dev/null && \
+     ! pkg-config --atleast-version=1.37 wayland-protocols 2>/dev/null; then
+    info "wayland-protocols >= 1.37 is required by end4pC (found $(pkg-config --modversion wayland-protocols)) — upgrade it (source: https://gitlab.freedesktop.org/wayland/wayland-protocols) or the build will fail"
+  fi
+
+  if [ -f "$END4PC_DIR/build/build.ninja" ]; then
+    info "end4pC build directory already configured — using ninja"
+  elif [ -d "$END4PC_DIR/build" ]; then
+    (cd "$END4PC_DIR" && meson setup --reconfigure build) || END4PC_BUILD_FAILED=1
+  else
+    (cd "$END4PC_DIR" && meson setup build) || END4PC_BUILD_FAILED=1
+  fi
+  if [ "$END4PC_BUILD_FAILED" -eq 0 ]; then
+    ninja -C "$END4PC_DIR/build" || END4PC_BUILD_FAILED=1
+  fi
+  if [ "$END4PC_BUILD_FAILED" -eq 1 ]; then
+    info "end4pC build failed — continuing (non-fatal)"
+  else
+    ok "end4pC built at $END4PC_DIR/build/end4pC"
+    mkdir -p "$HOME/.local/bin" && ln -sf "$END4PC_DIR/build/end4pC" "$HOME/.local/bin/end4pC" \
+      || info "could not link ~/.local/bin/end4pC"
+    case ":$PATH:" in
+      *":$HOME/.local/bin:"*) ;;
+      *) info "~/.local/bin is not in your PATH — add it to run the end4pC command by name" ;;
+    esac
+    if [ -x "$END4PC_DIR/scripts/install-desktop-entries.sh" ]; then
+      sh "$END4PC_DIR/scripts/install-desktop-entries.sh" >/dev/null 2>&1 \
+        || info "desktop entries not installed — run $END4PC_DIR/scripts/install-desktop-entries.sh manually"
+    fi
+  fi
 }
 
 # Runtime deps. Core list is one transaction where names are well known;
@@ -248,19 +319,30 @@ install_deps() {
   case "$1" in
     arch)
       sudo pacman -S --needed --noconfirm \
-        foot kitty fuzzel swaylock swayidle wl-clipboard cliphist mpvpaper \
+        foot kitty fuzzel swaylock swayidle wl-clipboard cliphist \
         playerctl brightnessctl grim slurp hyprpicker matugen \
         wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
         ddcutil ydotool dbus \
-        python python-pip gobject-introspection wlsunset jq
+        python python-pip gobject-introspection wlsunset jq \
+        wf-recorder swappy tesseract tesseract-data-eng zxing-cpp wtype fd glib2 \
+        || info "Some core deps unavailable — install manually"
+      for p in qrencode udisks2 zenity yt-dlp libcanberra libsecret xdg-user-dirs \
+        networkmanager bluez upower power-profiles-daemon gsettings-desktop-schemas dconf; do
+        sudo pacman -S --needed --noconfirm "$p" >/dev/null 2>&1 || true
+      done
       ;;
     fedora)
       sudo dnf install -y \
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 git \
         wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
+        wf-recorder swappy tesseract tesseract-langpack-eng zxing-cpp wtype fd-find \
         || info "Some core deps unavailable — install manually (names may differ)"
-      for p in cliphist hyprpicker matugen ddcutil ydotool; do sudo dnf install -y "$p" >/dev/null 2>&1 || true; done
+      for p in cliphist hyprpicker matugen ddcutil ydotool \
+        qrencode udisks2 zenity yt-dlp libcanberra libsecret xdg-user-dirs \
+        NetworkManager bluez upower power-profiles-daemon gsettings-desktop-schemas dconf glib2; do
+        sudo dnf install -y "$p" >/dev/null 2>&1 || true
+      done
       ;;
     debian|pikaos)
       sudo apt-get update -qq || true
@@ -268,24 +350,40 @@ install_deps() {
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 python3-pip git \
         wireplumber easyeffects gnome-keyring psmisc xdg-utils \
+        wf-recorder swappy tesseract-ocr tesseract-ocr-eng \
         || info "Some core deps unavailable on this release — install manually"
-      for p in cliphist hyprpicker libnotify-bin ddcutil ydotool starship eza; do sudo apt-get install -y "$p" >/dev/null 2>&1 || true; done
+      for p in cliphist hyprpicker libnotify-bin ddcutil ydotool starship eza zxing-cpp wtype fd-find \
+        qrencode udisks2 zenity yt-dlp libcanberra0 libcanberra-gtk3-module libsecret-tools \
+        xdg-user-dirs network-manager bluez upower power-profiles-daemon \
+        gsettings-desktop-schemas dconf-cli libglib2.0-bin; do
+        sudo apt-get install -y "$p" >/dev/null 2>&1 || true
+      done
       ;;
     opensuse)
       sudo zypper install -y --no-recommends \
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 git \
         wireplumber easyeffects gnome-keyring psmisc xdg-utils \
+        wf-recorder swappy tesseract zxing-cpp wtype fd \
         || info "Some core deps unavailable — install manually"
-      for p in cliphist hyprpicker libnotify ddcutil ydotool; do sudo zypper install -y "$p" >/dev/null 2>&1 || true; done
+      for p in cliphist hyprpicker libnotify ddcutil ydotool tesseract-ocr-eng \
+        qrencode udisks2 zenity yt-dlp libcanberra0 libsecret xdg-user-dirs \
+        NetworkManager bluez upower power-profiles-daemon gsettings-desktop-schemas dconf glib2; do
+        sudo zypper install -y --no-recommends "$p" >/dev/null 2>&1 || true
+      done
       ;;
     void)
       sudo xbps-install -y \
         foot kitty fuzzel swaylock swayidle wl-clipboard playerctl \
         brightnessctl grim slurp jq wlsunset python3 git \
         wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza \
+        wf-recorder swappy tesseract tesseract-ocr-eng zxing-cpp wtype fd \
         || info "Some core deps unavailable — install manually"
-      for p in cliphist hyprpicker matugen ddcutil ydotool; do sudo xbps-install -y "$p" >/dev/null 2>&1 || true; done
+      for p in cliphist hyprpicker matugen ddcutil ydotool \
+        qrencode udisks2 zenity yt-dlp libcanberra libsecret xdg-user-dirs \
+        NetworkManager bluez upower power-profiles-daemon gsettings-desktop-schemas dconf glib; do
+        sudo xbps-install -y "$p" >/dev/null 2>&1 || true
+      done
       ;;
     gentoo)
       sudo emerge \
@@ -296,21 +394,30 @@ install_deps() {
         media-sound/wireplumber media-sound/easyeffects gnome-base/gnome-keyring app-shells/starship app-misc/eza \
         sys-process/psmisc x11-libs/libnotify \
         || info "Some core deps unavailable — install manually (Gentoo names vary; cliphist/matugen live in GURU)"
+      for p in media-video/wf-recorder x11-misc/swappy app-text/tesseract media-gfx/zxing-cpp x11-misc/wtype sys-apps/fd; do
+        sudo emerge "$p" >/dev/null 2>&1 || true
+      done
+      for p in x11-misc/xdg-user-dirs net-misc/networkmanager net-wireless/bluez sys-power/upower \
+        sys-power/power-profiles-daemon gnome-base/gsettings-desktop-schemas dev-util/dconf dev-libs/glib \
+        dev-libs/libsecret gnome-extra/zenity net-misc/yt-dlp media-libs/libcanberra media-gfx/qrencode sys-fs/udisks; do
+        sudo emerge "$p" >/dev/null 2>&1 || true
+      done
       ;;
     nixos)
-      info "NixOS: add the runtime tools to environment.systemPackages (foot kitty fuzzel swaylock swayidle wl-clipboard cliphist playerctl brightnessctl grim slurp hyprpicker jq wlsunset matugen wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza)."
+      info "NixOS: add the runtime tools to environment.systemPackages (foot kitty fuzzel swaylock swayidle wl-clipboard cliphist playerctl brightnessctl grim slurp hyprpicker jq wlsunset matugen wireplumber easyeffects gnome-keyring psmisc libnotify xdg-utils starship eza wf-recorder swappy tesseract zxing-cpp wtype fd), plus the shell extras: qrencode udisks2 zenity yt-dlp libcanberra libsecret xdg-user-dirs NetworkManager bluez upower power-profiles-daemon gsettings-desktop-schemas dconf glib."
       return 0
       ;;
     *)
-      info "Please install: foot, kitty, fuzzel, swaylock, swayidle, wl-clipboard, cliphist, playerctl, brightnessctl, grim, slurp, jq, wlsunset, wireplumber (wpctl), easyeffects, gnome-keyring, psmisc (killall), libnotify, xdg-utils, ddcutil, ydotool"
+      info "Please install: foot, kitty, fuzzel, swaylock, swayidle, wl-clipboard, cliphist, playerctl, brightnessctl, grim, slurp, jq, wlsunset, wireplumber (wpctl), easyeffects, gnome-keyring, psmisc (killall), libnotify, xdg-utils, ddcutil, ydotool, wf-recorder, swappy, tesseract, zxing-cpp, wtype, fd, plus the shell extras: qrencode, udisks2, zenity, yt-dlp, libcanberra, libsecret, xdg-user-dirs, NetworkManager, bluez, upower, power-profiles-daemon, gsettings-desktop-schemas, dconf, glib"
       return 0
       ;;
   esac
-  # matugen fallback: PyPI package, user-installable everywhere.
+  # Debian installs the fd binary as fdfind; expose it as fd for the shell.
+  if ! command -v fd >/dev/null 2>&1 && command -v fdfind >/dev/null 2>&1; then
+    sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd 2>/dev/null || true
+  fi
   if ! have matugen; then
-    python3 -m pip install --user matugen >/dev/null 2>&1 \
-      && info "matugen installed via pip (--user); make sure ~/.local/bin is on PATH" \
-      || info "matugen not installed — install it manually (Arch/Fedora/Void repos or: pip install --user matugen)"
+    info "matugen not installed — install it from your distro repos (Arch/Fedora/Void) or https://github.com/InioX/matugen"
   fi
 }
 
@@ -320,7 +427,7 @@ backup_existing_configs() {
   archive="$HOME/dots-mangowm-config-backup-${stamp}.tar.xz"
   tmp=$(mktemp -d)
   local found=0
-  for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
+  for dir in mango foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
     local target="$HOME/.config/$dir"
     if [ -e "$target" ]; then
       mkdir -p "$tmp/.config"
@@ -348,7 +455,7 @@ link_configs() {
   if [ "$BACKUP_CONFIGS" -eq 1 ]; then
     backup_existing_configs
   fi
-  for dir in mango quickshell foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
+  for dir in mango foot kitty fuzzel matugen mpv wlogout swaylock fish fontconfig xdg-desktop-portal; do
     local target="$HOME/.config/$dir"
     if [ -e "$target" ] || [ -L "$target" ]; then
       if [ "$BACKUP_CONFIGS" -eq 1 ]; then
@@ -363,25 +470,12 @@ link_configs() {
       info "  WARNING: failed to copy $dir from $DOTDIR/dots/.config/$dir - check the source exists in the clone"
     fi
   done
-  # Helper scripts live inside the quickshell tree (scripts/mango/); nothing
-  # needs to be copied to ~/.config/hypr any more.
-  # Starter wallpapers: also seed ~/Pictures/Wallpapers (the wallpaper
-  # selector's default folder) without overwriting existing files.
   mkdir -p "$HOME/Pictures/Wallpapers"
-  cp -n "$DOTDIR/dots/.config/quickshell/ii/assets/images/"*.jpg "$HOME/Pictures/Wallpapers/" 2>/dev/null || true
-  ok "Configs copied!"
-}
-
-ensure_qs_alias() {
-  # Every bind/autostart in the configs invokes the shell as `qs`.
-  # Some packages ship only the `quickshell` binary — alias it if needed.
-  if ! have qs && have quickshell; then
-    if sudo ln -sf "$(command -v quickshell)" /usr/local/bin/qs 2>/dev/null; then
-      info "Created /usr/local/bin/qs -> $(command -v quickshell)"
-    else
-      info "Could not create qs symlink — shell binds call qs; fix: sudo ln -s $(command -v quickshell) /usr/local/bin/qs"
-    fi
+  # Starter wallpaper: seed ~/Pictures/Wallpapers from end4pC assets (if cloned).
+  if [ -d "$HOME/.config/end4pC/assets/wallpapers" ]; then
+    cp -n "$HOME/.config/end4pC/assets/wallpapers/"*.jpg "$HOME/Pictures/Wallpapers/" 2>/dev/null || true
   fi
+  ok "Configs copied!"
 }
 
 install_mango_settings() {
@@ -446,8 +540,7 @@ else
 fi
 
 install_mangowm "$DISTRO"
-install_quickshell "$DISTRO"
-ensure_qs_alias
+install_end4pc "$DISTRO"
 install_deps "$DISTRO"
 link_configs
 install_mango_settings
@@ -455,9 +548,19 @@ validate_config
 
 echo ""
 ok "Done! Start MangoWM (session 'MangoWM' in your display manager, or TTY: mango)"
-echo "  The shell auto-starts via exec_once in ~/.config/mango/config.conf"
+if [ "$END4PC_BUILD_FAILED" -eq 0 ] && [ "$END4PC_MANUAL" -eq 0 ]; then
+  echo "  The shell auto-starts via exec_once in ~/.config/mango/config.conf"
+fi
 echo "  Reload compositor: mmsg dispatch reload_config"
-echo "  Keybind cheatsheet: Super + /"
 echo "  Terminal:           Super + Enter"
 echo "  App launcher:       Super + Space"
+echo "  Shell settings:     Super + ,"
+if [ "$END4PC_BUILD_FAILED" -eq 0 ] && [ "$END4PC_MANUAL" -eq 0 ]; then
+  echo "  Restart shell:      ~/.config/end4pC/build/end4pC restart (or CTRL+SUPER,R)"
+fi
 echo "  Mango settings editor: mango-settings (interactive), e.g. mango-settings --file ~/.config/mango/General.conf"
+if [ "$END4PC_BUILD_FAILED" -eq 1 ]; then
+  echo -e "${RED}WARNING: end4pC failed to build — shell will not start. Fix: cd ~/.config/end4pC && meson setup build && ninja -C build${NC}"
+elif [ "$END4PC_MANUAL" -eq 1 ]; then
+  info "end4pC was not built by this script — build it manually in ~/.config/end4pC; shell autostart will work once build/end4pC exists"
+fi

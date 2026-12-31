@@ -6,7 +6,7 @@
 
 # Translations
 
-See `dots/.config/quickshell/ii/translations/tools`
+Shell translations live in the upstream shell repo, [pctrade/end4pC](https://github.com/pctrade/end4pC).
 
 # Code
 
@@ -45,20 +45,15 @@ _Might not be necessary depending on what you change, but this is recommended._
 
 _Most stuff in the shell will work but not everything._
 
-- Install Hyprland and the development version of Quickshell (`yay -S hyprland quickshell-git`).
-- Copy `dots/.config/quickshell` folder to your home directory.
-
-## Extra setup for Quickshell
-- Quickshell-specific LSP setup: Run `touch ~/.config/quickshell/ii/.qmlls.ini` for proper LSP support.
-- Hint for VSCode: Get the official "Qt Qml" extension, go to its settings and change custom exe path to `/usr/bin/qmlls6`.
+- Install MangoWM (https://github.com/mangowm/mango) and the native shell end4pC (https://github.com/pctrade/end4pC) into `~/.config/end4pC` — `bootstrap.sh` does both for you.
+- Configs live in `dots/.config` (MangoWM: `dots/.config/mango`).
 
 ## Python
 If your changes involves using python package or script, please use the virtual environment created by uv as described in `sdata/uv/README.md`.
 
 # Running
 
-- Launch Hyprland (not the "uwsm-managed" one)
-- For the shell:
-  - Open `~/.config/quickshell/ii` in your code editor.
-  - In a terminal run `pkill qs; qs -c ii` to start the shell in the terminal (for logs).
-  - Make edits in the opened folder. Changes are reloaded live.
+- Launch MangoWM.
+- For the shell (end4pC, C++/cairo/pango — rebuild after edits):
+  - Source at `~/.config/end4pC`; rebuild with `ninja -C ~/.config/end4pC/build`, restart with `~/.config/end4pC/build/end4pC restart`.
+  - Run `~/.config/end4pC/build/end4pC run` in a terminal to see shell logs.

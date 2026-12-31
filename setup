@@ -18,16 +18,15 @@ elif command -v xbps-install &>/dev/null; then
 elif command -v emerge &>/dev/null; then
     PKG_MANAGER="emerge"
 else
-    echo "Unsupported distro. Install MangoWM and Quickshell manually."
+    echo "Unsupported distro. Install MangoWM and end4pC manually."
     exit 1
 fi
 
 echo "Detected package manager: $PKG_MANAGER"
 echo ""
 echo "This script will:"
-echo "  1. Install MangoWM + dependencies"
-echo "  2. Install Quickshell (from source or package)"
-echo "  3. Link configs"
+echo "  1. Print install hints for MangoWM + end4pC"
+echo "  2. Link configs"
 echo ""
 read -rp "Continue? [y/N] " yn
 [[ "$yn" =~ ^[yY] ]] || exit 1
@@ -36,7 +35,7 @@ read -rp "Continue? [y/N] " yn
 case "$PKG_MANAGER" in
     pacman|apt|dnf|zypper|xbps|emerge)
         echo "Please install MangoWM following: https://github.com/mangowm/mangowm"
-        echo "Then install Quickshell: https://quickshell.outfoxxed.me/"
+        echo "Then bootstrap end4pC: bash bootstrap.sh (or clone https://github.com/pctrade/end4pC to ~/.config/end4pC and meson setup build && ninja -C build)"
         ;;
 esac
 
@@ -46,7 +45,7 @@ echo ""
 echo "Linking configs..."
 mkdir -p "$HOME/.config"
 
-for dir in mango quickshell foot fuzzel kitty matugen mpv wlogout fish fontconfig; do
+for dir in mango foot fuzzel kitty matugen mpv wlogout fish fontconfig; do
     target="$HOME/.config/$dir"
     if [ -e "$target" ]; then
         echo "  WARNING: $target exists, skipping"
@@ -57,5 +56,6 @@ for dir in mango quickshell foot fuzzel kitty matugen mpv wlogout fish fontconfi
 done
 
 echo ""
-echo "==> Done! Configs linked to ~/.config/"
-echo "    Start MangoWM and Quickshell to apply."
+echo "==> Done! Configs linked to ~/.config/ (nothing was installed by this script)"
+echo "    Install MangoWM + build end4pC using the hints above, then start MangoWM; end4pC"
+echo "    auto-starts via exec_once in ~/.config/mango/config.conf once ~/.config/end4pC/build/end4pC exists."

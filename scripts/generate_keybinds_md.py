@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Generate KEYBINDS.md from dots/.config/mango/Keybinds.conf.
 
-Parser mirrors services/MangoKeybinds.qml (bind + mousebind/axisbind/
-gesturebind) so the doc stays in sync with what the shell
-cheatsheet/launcher see. Source of truth is Keybinds.conf.
+Parser covers bind + mousebind/axisbind/gesturebind so the doc stays in
+sync with the MangoWM keybind config. Source of truth is Keybinds.conf.
 """
 from __future__ import annotations
 
@@ -80,7 +79,7 @@ def parse_binds(lines: list[str]):
 def parse_extra(lines: list[str]):
     """Parse mousebind/axisbind/gesturebind lines into table entries.
 
-    Same field logic as parse_binds/QML: MODS(+joined),KEY,DISPATCHER[,ARGS]
+    Same field logic as parse_binds: MODS(+joined),KEY,DISPATCHER[,ARGS]
     (gesturebind: MODS,DIRECTION,FINGERS,DISPATCHER[,ARGS]).
     """
     out = []
@@ -135,7 +134,7 @@ def render(conf_rel: str, conf_abs: str) -> str:
     out.append("# Keybinds (mango)")
     out.append("")
     out.append(
-        f"Generated from `{conf_rel}` with the same parser shape as the shell cheatsheet (`services/MangoKeybinds.qml`)."
+        f"Generated from `{conf_rel}` by `scripts/generate_keybinds_md.py`."
     )
     out.append(
         "Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of truth remains `Keybinds.conf` itself."

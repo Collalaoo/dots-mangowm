@@ -1,6 +1,6 @@
 # dots-mangowm
 
-Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) from Hyprland → **MangoWM**, now tracking the feature-rich [pctrade/end4-pC](https://github.com/pctrade/end4-pC) shell (settings dashboard, dock tooltips/previews, desktop widgets, presets, glass theming, omni-search, VPN/lyrics/football/equalizer/online wallpapers, …) plus the MangoWM-only extras kept from this repo (Waffle panel family, cheatsheet, layout switcher, standalone settings window).
+Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) from Hyprland → **MangoWM**, now using the native C++ shell [pctrade/end4pC](https://github.com/pctrade/end4pC) (bar, launcher, notifications, control center, wallpaper, lock, widgets, Settings/Tools + 10 apps), plus the MangoWM-only extras kept from this repo (mango-settings editor, launcher helper script).
 
 ## Demo
 
@@ -24,12 +24,11 @@ Port of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) (15k ★) 
 | Component | Status |
 |-----------|--------|
 | **MangoWM config** (`config.conf` sourcing `General.conf`/`Keybinds.conf`, flat keys) | ✅ Current MangoWM format |
-| **Quickshell shell** (bar, sidebars, lock, background, notifications, media, overview, dock, settings dashboard, …) | ✅ Runs on `mmsg` JSON IPC (`get`/`watch`/`dispatch`) via `MangoBackend` + Mango-backed `MangoData`/`MangoConfig`/`MangoOptions`/`MangoXkb`/`MangoKeybinds` services |
+| **end4pC shell** (bar, launcher, notifications, control center, media, wallpaper, lock, widgets, Settings, Tools, apps) | ✅ Native C++ shell (cairo+pango, no Qt), built from source to ~/.config/end4pC by bootstrap; talks to MangoWM via mmsg |
 | **Material You colors** (matugen) | ✅ Unchanged |
 | **App configs** (kitty, foot, fuzzel, mpv, gtk, fish) | ✅ Unchanged |
-| **Tiling layout switcher** | ✅ `LayoutSwitcher` widget (`mmsg dispatch setlayout,…`) |
-| **Lock screen** | ✅ Lock surface pushes each monitor to an empty tag and restores it after unlock |
-| **Startup / helper scripts** | ✅ In `quickshell/ii/scripts/mango/` (autostart, configurator, launchers) |
+| **Lock screen** | ✅ end4pC lock (PAM ext-session-lock) |
+| **Startup / helper scripts** | ✅ `launch_first_available.sh` in `mango/`; end4pC Tools has its own autostart manager |
 
 ## Structure
 
@@ -38,26 +37,22 @@ dots/.config/
 ├── mango/               MangoWM compositor config
 │   ├── config.conf      Entry point: env=, source= includes, exec_once= autostart
 │   ├── General.conf     Flat MangoWM keys (gaps, blur, shadows, animation, input)
-│   ├── Keybinds.conf    bind/mousebind/axisbind/gesturebind (dispatchers + qs ipc)
+│   ├── Keybinds.conf    bind/mousebind/axisbind/gesturebind (dispatchers + end4pC CLI)
 │   ├── Monitors.conf    Optional monitor_rule lines (written by settings UI)
-│   └── Overrides.conf   Optional shell-written settings (sourced last)
-├── quickshell/ii/       The graphical shell (end4-pC tree + Waffle family)
-│   ├── services/        WM.qml + MangoBackend.qml; Hyprland* services are Mango-backed
-│   ├── modules/waffle/  Waffle (Windows-like) panel family
-│   ├── modules/ii/cheatsheet/
-│   └── scripts/mango/   mangoconfigurator.py, autostart.py, launchers
+│   ├── Overrides.conf   Optional local overrides (sourced last)
+│   └── launch_first_available.sh  Launch the first installed app from a fallback list
 ├── swaylock/            Lock screen config
 ├── matugen/             Color generation (unchanged)
 ├── hypr/                Legacy Hyprland lua (unused under MangoWM; matugen templates only)
 └── (kitty, foot, fuzzel, mpv, etc.)
 ```
 
-The shell is launched as `qs -c ii`. Panel family (`ii` or `waffle`) is selected in shell settings; cycle it with `qs -c ii ipc call panelFamily cycle`.
+The shell auto-starts via `exec_once=$HOME/.config/end4pC/build/end4pC run` in `config.conf`. CLI: `~/.config/end4pC/build/end4pC <command>` (see `docs/commands.md` upstream); restart with `~/.config/end4pC/build/end4pC restart`. Bootstrap also links `~/.local/bin/end4pC` → `~/.config/end4pC/build/end4pC` and installs the desktop entries for the built apps (end4pC's `scripts/install-desktop-entries.sh`).
 
 ## Requirements
 
 - [MangoWM](https://github.com/mangowm/mangowm) — tiling Wayland compositor (recent, with JSON `mmsg` IPC)
-- [Quickshell](https://quickshell.outfoxxed.me/) — QtQuick widget system
+- [end4pC](https://github.com/pctrade/end4pC) — cloned+built by bootstrap (build deps meson/ninja/wayland/wayland-protocols ≥ 1.37/cairo/pango/gdk-pixbuf/librsvg/libxkbcommon/pam/systemd/fontconfig/glib/gio; optional libs degrade gracefully: ffmpeg+taglib+pipewire → play3r, poppler-glib → view3r, libvterm → t3rminal, libmpv → vid3os)
 - Python deps: `matugen` (Material color generation), `jq`, `wlsunset` (night light)
 
 Validate the compositor config before starting:
@@ -72,18 +67,19 @@ mango -c ~/.config/mango/config.conf -p
 bash <(curl -fsSL https://raw.githubusercontent.com/Collalaoo/dots-mangowm/main/bootstrap.sh)
 ```
 or clone to `~/.dotfiles` and run `bash bootstrap.sh`.
+bootstrap installs MangoWM/end4pC and the runtime deps, builds end4pC, links `~/.local/bin/end4pC` → `~/.config/end4pC/build/end4pC`, and installs desktop entries for the built apps.
 
 ## MangoWM notes / known limits
 
-- Hyprland-style settings keys are translated to flat MangoWM keys (`MangoConfig.keyMap`); keys with no MangoWM equivalent (e.g. `decoration:screen_shader`) are dropped instead of written.
-- Hyprland global-shortcut toggles are triggered from `Keybinds.conf` via `qs -c ii ipc call …`. Release/hold-style shortcuts (hold Super for workspace numbers, Super-release search) have no MangoWM equivalent and are not bound.
-- `HyprlandFocusGrab` dismissal only works on Hyprland; under MangoWM panels close via their own toggles/Esc handlers.
+- Shell binds call end4pC CLI by absolute path ($HOME/.config/end4pC/build/end4pC).
+- end4pC Settings→Mango edits `config.conf` (mangoconf.py prefers .conf over .toml) but only reads the main file, not sourced `General.conf` — effective values from General.conf show as defaults there; edit `*.conf` or use mango-settings GUI for those.
+- end4pC is alpha/fast-moving (`end4pC update` fast-forwards; re-check `quick 1` action index after updates).
+- Lost vs old Quickshell (binds not ported): SUPER+T alt-terminal, SUPER+CTRL+L lock-shell (SUPER+L locks), CTRL+ALT+F lock-refocus, SUPER+CTRL+F panel-family, SUPER+A left sidebar, SUPER+G widget overlay, SUPER+J bar toggle, SUPER+SHIFT+Y symbols search, CTRL+SUPER+W random wallpaper, CTRL+ALT+R record-with-sound (use SUPER+SHIFT+R and enable sound in capture UI), cheatsheet. Overview is native: SUPER+Tab runs mango `toggleworkspaceoverview,all`.
 - Night light uses `wlsunset` (`hyprctl hyprsunset` IPC is Hyprland-only).
-- Pixel-drag window moves in the overview are ignored (tiling-first); tag-to-tag moves work.
 
 ## Credits
 
-Based on [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland) with features from [pctrade/end4-pC](https://github.com/pctrade/end4-pC) — all credit for the shell design goes to their authors.
+Based on [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland), with the shell from [end4pC++ by pctrade](https://github.com/pctrade/end4pC) — all credit for the shell design goes to their authors.
 
 
 spetial thanks bor Bogdan8266 (https://github.com/Bogdan8266) contributor and tester

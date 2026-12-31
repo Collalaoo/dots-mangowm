@@ -1,7 +1,7 @@
 # Don't print a new line at the start of the prompt
 add_newline = false
 # Pipes ╰─ ╭─
-# Powerline symbols                                     
+# Powerline symbols                                    
 # Wedges 🭧🭒 🭣🭧🭓
 # Random noise 🬖🬥🬔🬗
 # Cool stuff 󰜥   
@@ -46,7 +46,7 @@ conflicted = " 🏳 "
 ahead = " 🏎💨 "
 behind = " 😰 "
 diverged = " 😵 "
-untracked = " 🤷 ‍"
+untracked = " 🤷 "
 stashed = " 📦 "
 modified = " 📝 "
 staged = '[++\($count\)](green)'

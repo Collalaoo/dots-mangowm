@@ -1,42 +1,36 @@
 # Keybinds (mango)
 
-Generated from `dots/.config/mango/Keybinds.conf` with the same parser shape as the shell cheatsheet (`services/MangoKeybinds.qml`).
+Generated from `dots/.config/mango/Keybinds.conf` by `scripts/generate_keybinds_md.py`.
 Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of truth remains `Keybinds.conf` itself.
 
 ## Shell
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Tab` | Toggle overview | `spawn,qs -c ii ipc call search workspacesToggle` |
-| `Super + space` | Toggle search/launcher | `spawn,qs -c ii ipc call search toggle` |
-| `Super + V` | Toggle clipboard | `spawn,qs -c ii ipc call search clipboardToggle` |
-| `Super + Period` | Toggle emoji | `spawn,qs -c ii ipc call search emojiToggle` |
-| `Super + A` | Toggle left sidebar | `spawn,qs -c ii ipc call sidebarLeft toggle` |
-| `Super + N` | Toggle right sidebar | `spawn,qs -c ii ipc call sidebarRight toggle` |
-| `Super + Slash` | Toggle cheatsheet | `spawn,qs -c ii ipc call cheatsheet toggle` |
-| `Super + K` | Toggle on-screen keyboard | `spawn,qs -c ii ipc call osk toggle` |
-| `Super + M` | Toggle media controls | `spawn,qs -c ii ipc call mediaControls toggle` |
-| `Super + G` | Toggle widget overlay | `spawn,qs -c ii ipc call overlay toggle` |
-| `Super + J` | Toggle bar | `spawn,qs -c ii ipc call bar toggle` |
-| `Super + comma` | Toggle settings | `spawn,qs -c ii ipc call settings toggle` |
-| `Ctrl + Alt + Delete` | Toggle session menu | `spawn,qs -c ii ipc call session toggle` |
-| `Ctrl + Super + T` | Change wallpaper | `spawn,qs -c ii ipc call wallpaperSelector toggle` |
-| `Super + Shift + Y` | Toggle symbols search | `spawn,qs -c ii ipc call search symbolsToggle` |
-| `Ctrl + Super + W` | Random wallpaper | `spawn,qs -c ii ipc call wallpaperSelector random` |
-| `Ctrl + Super + R` | Restart widgets | `spawn_shell,pkill -f 'qs -c ii' 2>/dev/null; for i in $(seq 20); do pgrep -f 'qs -c ii' >/dev/null \|\| break; sleep 0.1; done; { command -v qs >/dev/null && qs -c ii \|\| quickshell -c ii; } &` |
+| `Super + Tab` | Toggle overview | `toggleworkspaceoverview,all` |
+| `Super + space` | Toggle search/launcher | `spawn,$HOME/.config/end4pC/build/end4pC launcher` |
+| `Super + V` | Toggle clipboard | `spawn,$HOME/.config/end4pC/build/end4pC "launcher clipboard"` |
+| `Super + Period` | Toggle emoji | `spawn,$HOME/.config/end4pC/build/end4pC "launcher emoji"` |
+| `Super + N` | Toggle control center | `spawn,$HOME/.config/end4pC/build/end4pC control` |
+| `Super + Slash` | Toggle tools | `spawn,$HOME/.config/end4pC/build/end4pC tools` |
+| `Super + K` | Toggle on-screen keyboard | `spawn,$HOME/.config/end4pC/build/end4pC osk` |
+| `Super + M` | Toggle media controls | `spawn,$HOME/.config/end4pC/build/end4pC media` |
+| `Super + comma` | Toggle settings | `spawn,$HOME/.config/end4pC/build/end4pC settings` |
+| `Ctrl + Alt + Delete` | Toggle power menu | `spawn,$HOME/.config/end4pC/build/end4pC power` |
+| `Ctrl + Super + T` | Change wallpaper | `spawn,$HOME/.config/end4pC/build/end4pC selector` |
+| `Ctrl + Super + R` | Restart shell | `spawn,$HOME/.config/end4pC/build/end4pC restart` |
 
 ## Utilities
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Shift + S` | Screen snip | `spawn,qs -c ii ipc call region screenshot` |
-| `Super + Shift + A` | Google Lens | `spawn,qs -c ii ipc call region search` |
-| `Super + Shift + X` | OCR | `spawn,qs -c ii ipc call region ocr` |
-| `Super + Shift + T` | Translate | `spawn,qs -c ii ipc call screenTranslator translate` |
+| `Super + Shift + S` | Screen snip | `spawn,$HOME/.config/end4pC/build/end4pC "screenshot region"` |
+| `Super + Shift + A` | Google Lens | `spawn,$HOME/.config/end4pC/build/end4pC "screenshot lens"` |
+| `Super + Shift + X` | OCR | `spawn,$HOME/.config/end4pC/build/end4pC "screenshot ocr"` |
+| `Super + Shift + T` | Translator (Tools) | `spawn,$HOME/.config/end4pC/build/end4pC tools` |
 | `Super + Shift + C` | Pick color | `spawn,hyprpicker -a` |
-| `Super + Shift + R` | Record region | `spawn,qs -c ii ipc call region record` |
-| `Super + Shift + Q` | Scan QR code in region | `spawn,qs -c ii ipc call region qr` |
-| `Ctrl + Alt + R` | Record region with sound | `spawn,qs -c ii ipc call region recordWithSound` |
+| `Super + Shift + R` | Record region | `spawn,$HOME/.config/end4pC/build/end4pC "quick 1"` |
+| `Super + Shift + Q` | Scan QR code in region | `spawn,$HOME/.config/end4pC/build/end4pC "screenshot qr"` |
 | `Print` | Screenshot to clipboard | `spawn_shell,grim - \| wl-copy` |
 | `Ctrl + Print` | Screenshot to file | `spawn_shell,mkdir -p ~/Pictures/Screenshots && grim ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d%H%M%S).png` |
 
@@ -44,23 +38,23 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `XF86MonBrightnessUp` | Up | `spawn,brightnessctl s +5%` |
-| `XF86MonBrightnessDown` | Down | `spawn,brightnessctl s 5%-` |
+| `XF86MonBrightnessUp` | Up | `spawn,$HOME/.config/end4pC/build/end4pC "brightness up"` |
+| `XF86MonBrightnessDown` | Down | `spawn,$HOME/.config/end4pC/build/end4pC "brightness down"` |
 
 ## Volume
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `XF86AudioRaiseVolume` | Up | `spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+` |
-| `XF86AudioLowerVolume` | Down | `spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-` |
-| `XF86AudioMute` | Mute | `spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle` |
+| `XF86AudioRaiseVolume` | Up | `spawn,$HOME/.config/end4pC/build/end4pC "volume up"` |
+| `XF86AudioLowerVolume` | Down | `spawn,$HOME/.config/end4pC/build/end4pC "volume down"` |
+| `XF86AudioMute` | Mute | `spawn,$HOME/.config/end4pC/build/end4pC "volume toggle"` |
 | `XF86AudioMicMute` | Mic mute | `spawn,wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle` |
 
 ## Media
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Shift + M` | Toggle mute | `spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle` |
+| `Super + Shift + M` | Toggle mute | `spawn,$HOME/.config/end4pC/build/end4pC "volume toggle"` |
 | `Super + Alt + M` | Toggle mic | `spawn,wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle` |
 | `XF86AudioNext` | Next track | `spawn,playerctl next` |
 | `XF86AudioPrev` | Previous track | `spawn,playerctl previous` |
@@ -175,7 +169,6 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 | Bind | Action | Command/dispatcher |
 |---|---|---|
 | `Super + Alt + R` | Reload config | `reload_config` |
-| `Super + Ctrl + F` | Switch panel layout (ii/waffle) | `spawn,qs -c ii ipc call panelFamily cycle` |
 | `Super + Shift + Escape` | Quit MangoWM | `quit` |
 
 ## Input
@@ -188,23 +181,29 @@ Regenerate with `python3 scripts/generate_keybinds_md.py`. Live/config source of
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + L` | Lock | `spawn,loginctl lock-session` |
+| `Super + L` | Lock | `spawn,$HOME/.config/end4pC/build/end4pC lock` |
 | `Super + Shift + L` | Suspend | `spawn_shell,systemctl suspend \|\| loginctl suspend` |
-| `Super + Ctrl + L` | Lock (shell) | `spawn,qs -c ii ipc call lock activate` |
-| `Ctrl + Alt + F` | Re-focus lock screen | `spawn,qs -c ii ipc call lock focus` |
 
 ## App
 
 | Bind | Action | Command/dispatcher |
 |---|---|---|
-| `Super + Return` | Terminal | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alacritty wezterm konsole kgx uxterm xterm` |
-| `Super + T` | Terminal (alt) | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh foot kitty alacritty wezterm konsole` |
-| `Super + E` | File manager | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh dolphin nautilus nemo thunar` |
-| `Super + W` | Browser | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh google-chrome-stable zen-browser firefox brave chromium` |
-| `Super + C` | Code editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh code codium cursor zed kate` |
-| `Super + X` | Text editor | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh kate gnome-text-editor` |
-| `Super + Alt + I` | System settings | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh systemsettings gnome-control-center` |
-| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/quickshell/ii/scripts/mango/launch_first_available.sh pavucontrol-qt pavucontrol` |
+| `Super + Return` | Terminal | `spawn_shell,~/.config/mango/launch_first_available.sh foot kitty alacritty wezterm konsole kgx uxterm xterm` |
+| `Super + E` | File manager | `spawn,$HOME/.config/end4pC/build/end4pC fil3s` |
+| `Super + W` | Browser | `spawn_shell,~/.config/mango/launch_first_available.sh google-chrome-stable zen-browser firefox brave chromium` |
+| `Super + C` | Code editor | `spawn_shell,~/.config/mango/launch_first_available.sh code codium cursor zed kate` |
+| `Super + X` | Text editor | `spawn,$HOME/.config/end4pC/build/end4pC t3xt` |
+| `Super + Alt + I` | System settings | `spawn_shell,~/.config/mango/launch_first_available.sh systemsettings gnome-control-center` |
+| `Ctrl + Super + V` | Volume mixer | `spawn_shell,~/.config/mango/launch_first_available.sh pavucontrol-qt pavucontrol` |
+| `Super + Shift + Return` | Terminal (end4pC) | `spawn,$HOME/.config/end4pC/build/end4pC t3rminal` |
+| `Super + Shift + P` | Music player | `spawn,$HOME/.config/end4pC/build/end4pC play3r` |
+| `Super + Shift + O` | Image viewer | `spawn,$HOME/.config/end4pC/build/end4pC imag3s` |
+| `Super + Shift + D` | Calculator | `spawn,$HOME/.config/end4pC/build/end4pC calculat3` |
+| `Super + Shift + K` | Disk manager | `spawn,$HOME/.config/end4pC/build/end4pC diskmanag3r` |
+| `Super + Shift + V` | PDF viewer | `spawn,$HOME/.config/end4pC/build/end4pC view3r` |
+| `Super + Shift + G` | Video player | `spawn,$HOME/.config/end4pC/build/end4pC vid3os` |
+| `Super + Shift + W` | Software store | `spawn,$HOME/.config/end4pC/build/end4pC softwar3` |
+| `Super + Shift + N` | Notification panel | `spawn,$HOME/.config/end4pC/build/end4pC panel` |
 
 ## Mouse / axis / gestures
 
